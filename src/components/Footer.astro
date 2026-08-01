@@ -1,6 +1,7 @@
 ---
 import { AXES } from '../data/taxonomy.js';
 import Brand from './Brand.astro';
+import { SITE } from '../data/site.js';
 const year = new Date().getFullYear();
 const explore = AXES.map((a) => ({ label: a.navLabel, href: a.navHref ?? `/${a.slug}/` }));
 ---
@@ -10,7 +11,10 @@ const explore = AXES.map((a) => ({ label: a.navLabel, href: a.navHref ?? `/${a.s
       <div>
         <Brand />
         <p class="small muted" style="margin-top:8px;max-width:30ch">
-          Fresh ideas, curated for your shape, style, and season.
+          {SITE.tagline}
+        </p>
+        <p class="small" style="margin-top:8px">
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
         </p>
       </div>
       <div>
@@ -34,6 +38,8 @@ const explore = AXES.map((a) => ({ label: a.navLabel, href: a.navHref ?? `/${a.s
         <ul>
           <li><a href="/about/">Our Story</a></li>
           <li><a href="/about/#how-it-works">How It Works</a></li>
+          <li><a href="/contact/">Contact Us</a></li>
+          <li><a href="/sitemap/">Sitemap</a></li>
           <li><a href="/privacy/">Privacy Policy</a></li>
           <li><a href="/terms/">Terms of Use</a></li>
         </ul>

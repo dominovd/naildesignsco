@@ -12,6 +12,10 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",
+    "@vercel/analytics": "^2.0.1",
     "astro": "^7.1.6"
+  },
+  "devDependencies": {
+    "playwright": "^1.62.1"
   }
 }

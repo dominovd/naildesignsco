@@ -29,7 +29,9 @@ function titleCase(s) {
 
 /** Человеческое название комбинации из тегов: «short square white french». */
 function tagPhrase(tags) {
-  return ['length', 'shape', 'color', 'technique']
+  // Порядок как формулирует мастер: длина → цвет → форма → техника.
+  // Обратный («almond black») в салоне звучит неестественно.
+  return ['length', 'color', 'shape', 'technique']
     .map((axis) => (tags[axis] ? axisValue(axis, tags[axis])?.label ?? tags[axis] : null))
     .filter(Boolean)
     .join(' ')

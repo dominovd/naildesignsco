@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { AXES, hubHref } from '../data/taxonomy.js';
+import { allCombos } from '../lib/combos.js';
+import { SITE } from '../data/site.js';
+
+/**
+ * HTML-карта сайта.
+ *
+ * Дополняет XML-карту, а не заменяет её: XML для роботов, эта — для людей и как
+ * страховочный слой перелинковки. Строится из тех же данных, что и сам каталог,
+ * поэтому не может рассинхронизироваться при добавлении страниц.
+ */
+const combos = allCombos().sort((a, b) => b.volume - a.volume);
+
+const sections = [
+  {
+    title: 'Main',
+    links: [
+      { label: 'Home', href: '/' },
+      { label: 'All nail ideas', href: '/ideas/' },
+      { label: 'Search', href: '/search/' },
+      { label: 'Saved ideas', href: '/saved/' },
+    ],
+  },
+  {
+    title: 'Tools',
+    links: [
+      { label: 'Nail shape quiz', href: '/tools/nail-shape-quiz/' },
+      { label: 'Colour matcher', href: '/tools/color-matcher/' },
+    ],
+  },
+  {
+    title: 'Site',
+    links: [
+      { label: 'About', href: '/about/' },
+      { label: 'Contact', href: '/contact/' },
+      { label: 'Privacy policy', href: '/privacy/' },
+      { label: 'Terms of use', href: '/terms/' },
+      { label: 'XML sitemap', href: '/sitemap-index.xml' },
+    ],
+  },
+];
+
+const axisSections = AXES.map((axis) => ({
+  title: `By ${axis.label.toLowerCase()}`,
+  indexHref: axis.navHref ? null : `/${axis.slug}/`,
+  links: [
+    ...(axis.navHref ? [] : [{ label: `All ${axis.navLabel.toLowerCase()}`, href: `/${axis.slug}/` }]),
+    ...axis.values.map((v) => ({
+      label: axis.id === 'length' ? `${v.label} nails` : `${v.label} nail designs`,
+      href: hubHref(axis.id, v.slug),
+    })),
+  ],
+}));
+
+---
+<BaseLayout
+  title={`Sitemap — ${SITE.name}`}
+  description="Every page on the site in one list: collections by length, shape, colour, season, technique and occasion, plus tools and site pages."
+>
+  <div class="wrap">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Sitemap', href: '/sitemap/' }]} />
+
+    <header class="section" style="margin-top:0">
+      <h1>Sitemap</h1>
+      <p class="lede">
+        Every page on the site, grouped the way the catalogue is organised. Robots want{' '}
+        <a href="/sitemap-index.xml">the XML version</a> instead.
+      </p>
+    </header>
+
+    <section class="section sitemap-cols">
+      {sections.map((s) => (
+        <div>
+          <h2>{s.title}</h2>
+          <ul class="sitemap-list">
+            {s.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+          </ul>
+        </div>
+      ))}
+    </section>
+
+    <section class="section sitemap-cols">
+      {axisSections.map((s) => (
+        <div>
+          <h2>{s.indexHref ? <a href={s.indexHref}>{s.title}</a> : s.title}</h2>
+          <ul class="sitemap-list">
+            {s.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+          </ul>
+        </div>
+      ))}
+    </section>
+
+    <section class="section">
+      <h2>Nail idea collections</h2>
+      <p class="small muted" style="margin-top:-6px">
+        Ordered by search demand. New collections are published in waves of 15–25 a week.
+      </p>
+      <ul class="sitemap-list sitemap-list--wide">
+        {combos.map((c) => (
+          <li>
+            <a href={c.href}>{c.h1}</a>
+            <span class="small muted"> · {c.gallery.length} ideas</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+
+  <style>
+    .sitemap-cols { display: grid; gap: 26px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: 760px) { .sitemap-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 1000px) { .sitemap-cols { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+    .sitemap-cols h2 { font-size: 17px; margin-bottom: 8px; }
+    .sitemap-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+    .sitemap-list a { font-size: 14px; color: var(--ink-2); }
+    .sitemap-list a:hover { color: var(--accent); }
+    .sitemap-list--wide { grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 7px; }
+    @media (min-width: 640px) { .sitemap-list--wide { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1000px) { .sitemap-list--wide { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  </style>
+</BaseLayout>

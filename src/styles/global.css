@@ -76,6 +76,8 @@ p { margin: 0 0 0.85em; }
 
 .lede { color: var(--ink-2); max-width: 62ch; }
 .muted { color: var(--muted); }
+/* Ссылка внутри приглушённого текста должна оставаться видимой ссылкой. */
+.muted a, .small.muted a { color: var(--accent); border-bottom: 1px solid var(--accent-soft); }
 .small { font-size: 13px; }
 
 /* ── Шапка ───────────────────────────────────────────────────────────── */

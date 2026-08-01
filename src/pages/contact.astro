@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import FaqBlock from '../components/FaqBlock.astro';
+import { SITE } from '../data/site.js';
+
+const reasons = [
+  {
+    title: 'Corrections and factual errors',
+    text: 'If a wear time, price range or step-by-step is wrong, tell us which page and what is off. Corrections get priority over everything else in this list.',
+  },
+  {
+    title: 'Nail artists and salons',
+    text: 'We credit and link every artist whose work appears on the site. If you want your work featured — or removed — write from an address connected to your studio and we will sort it the same week.',
+  },
+  {
+    title: 'Image rights',
+    text: 'If you believe an image on this site is yours and is used without permission, include the page URL and a link to the original. We take it down first and discuss afterwards.',
+  },
+  {
+    title: 'Advertising and partnerships',
+    text: 'Media kit and traffic figures on request. We do not sell links or accept guest posts.',
+  },
+];
+
+const faq = [
+  { q: 'How long does a reply take?', a: `Usually within ${SITE.replyTime}. Corrections and image-rights requests are handled first.` },
+  { q: 'Can you recommend a salon near me?', a: 'No — we do not have a directory and cannot vouch for individual studios. The quiz and the colour matcher will at least tell you what to ask for.' },
+  { q: 'Do you accept guest posts or paid links?', a: 'No. Every page here is built from our own keyword and image pipeline, and outbound links are editorial.' },
+  { q: 'Where do the saved ideas go?', a: 'Nowhere — they stay in your own browser on your own device. We never see them, so we cannot restore them if you clear your browser data.' },
+];
+
+const contactLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: `Contact ${SITE.name}`,
+  url: `${SITE.url}/contact/`,
+  mainEntity: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: `${SITE.url}/`,
+    email: SITE.email,
+    contactPoint: [
+      {
+        '@type': 'ContactPoint',
+        contactType: 'customer support',
+        email: SITE.email,
+        availableLanguage: 'English',
+      },
+    ],
+  },
+};
+---
+<BaseLayout
+  title={`Contact ${SITE.name}`}
+  description={`Get in touch with ${SITE.name} — corrections, image rights, artist credits and partnership enquiries. We reply within ${SITE.replyTime}.`}
+  jsonLd={[contactLd]}
+>
+  <div class="wrap">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact', href: '/contact/' }]} />
+
+    <header class="section" style="margin-top:0">
+      <h1>Contact us</h1>
+      <p class="lede">
+        One inbox, read by a person. Corrections and image-rights requests are handled first;
+        everything else usually gets a reply within {SITE.replyTime}.
+      </p>
+      <p style="margin-top:14px">
+        <a class="btn btn--solid" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      </p>
+    </header>
+
+    <section class="section two-col">
+      <div>
+        <h2>What to write about</h2>
+        <dl class="contact-list">
+          {reasons.map((r) => (
+            <>
+              <dt>{r.title}</dt>
+              <dd>{r.text}</dd>
+            </>
+          ))}
+        </dl>
+        <p class="small muted" style="margin-top:18px">
+          Include the page URL in your first message — it saves a round trip.
+        </p>
+      </div>
+
+      <div>
+        <h2>Before you write</h2>
+        <FaqBlock items={faq} />
+        <p class="small muted" style="margin-top:14px">
+          Looking for something specific? The <a href="/sitemap/">sitemap</a> lists every page,
+          and <a href="/search/">search</a> covers the whole catalogue.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <style>
+    .contact-list { margin: 0; }
+    .contact-list dt { font-weight: 600; margin-top: 16px; }
+    .contact-list dt:first-child { margin-top: 0; }
+    .contact-list dd { margin: 3px 0 0; color: var(--ink-2); font-size: 14px; }
+  </style>
+</BaseLayout>
