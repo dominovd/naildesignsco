@@ -1,0 +1,32 @@
+---
+import { NAV } from '../data/taxonomy.js';
+import Icon from './Icon.astro';
+import Brand from './Brand.astro';
+const path = Astro.url.pathname;
+const items = [...NAV, { label: 'Quiz', href: '/tools/nail-shape-quiz/' }];
+---
+<header class="site-header">
+  <div class="wrap">
+    <Brand />
+
+    <nav class="nav" aria-label="Main">
+      {items.map((i) => (
+        <a href={i.href} aria-current={path.startsWith(i.href) && i.href !== '/' ? 'page' : undefined}>{i.label}</a>
+      ))}
+    </nav>
+
+    <details class="nav-toggle">
+      <summary aria-label="Menu">Menu</summary>
+      <nav class="nav-drawer" aria-label="Mobile">
+        {items.map((i) => <a href={i.href}>{i.label}</a>)}
+        <a href="/search/">Search</a>
+        <a href="/saved/">Saved Ideas</a>
+      </nav>
+    </details>
+
+    <div class="header-actions">
+      <a class="btn btn--plain" href="/search/" aria-label="Search ideas">Search</a>
+      <a class="btn" href="/saved/"><Icon name="heart" /> Saved</a>
+    </div>
+  </div>
+</header>

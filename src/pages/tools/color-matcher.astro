@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { AXIS_BY_ID, hubHref } from '../../data/taxonomy.js';
+
+const colors = AXIS_BY_ID.color.values;
+const undertones = [
+  { v: 'cool', label: 'Cool: veins look blue, silver suits me' },
+  { v: 'neutral', label: 'Neutral: both silver and gold work' },
+  { v: 'warm', label: 'Warm: veins look green, gold suits me' },
+];
+const depths = [
+  { v: 'light', label: 'Light' },
+  { v: 'medium', label: 'Medium' },
+  { v: 'tan', label: 'Tan / olive' },
+  { v: 'deep', label: 'Deep' },
+];
+const moods = [
+  { v: 'everyday', label: 'Everyday, office-safe' },
+  { v: 'seasonal', label: 'Whatever suits the season' },
+  { v: 'statement', label: 'A statement' },
+];
+---
+<BaseLayout
+  title="Nail Colour Matcher: Shades for Your Skin Tone"
+  description="Pick your undertone, depth and mood to get nail colours that read well on your hands, with the collections built on each shade."
+>
+  <div class="wrap">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Colour Matcher', href: '/tools/color-matcher/' }]} />
+
+    <header class="section" style="margin-top:0">
+      <h1>Nail colour matcher</h1>
+      <p class="lede">
+        Undertone matters more than shade family. Answer three questions and get colours that read
+        well against your hands, plus the collections built on each one.
+      </p>
+    </header>
+
+    <form class="quiz section" id="matcher">
+      <fieldset>
+        <legend>Your undertone</legend>
+        {undertones.map((o, i) => (
+          <label><input type="radio" name="tone" value={o.v} required checked={i === 1} /><span>{o.label}</span></label>
+        ))}
+      </fieldset>
+      <fieldset>
+        <legend>Your depth</legend>
+        {depths.map((o, i) => (
+          <label><input type="radio" name="depth" value={o.v} required checked={i === 1} /><span>{o.label}</span></label>
+        ))}
+      </fieldset>
+      <fieldset>
+        <legend>What do you want it to do?</legend>
+        {moods.map((o, i) => (
+          <label><input type="radio" name="mood" value={o.v} required checked={i === 0} /><span>{o.label}</span></label>
+        ))}
+      </fieldset>
+      <button class="btn btn--solid" type="submit">Match my colours</button>
+    </form>
+
+    <section class="section" id="mresult" hidden>
+      <h2>Your shades</h2>
+      <div class="linkrow" id="mlist"></div>
+      <p class="small muted" id="mnote" style="margin-top:12px"></p>
+    </section>
+
+    <section class="section">
+      <h2>All colours</h2>
+      <div class="linkrow">
+        {colors.map((c) => <a href={hubHref('color', c.slug)}>{c.label} nails</a>)}
+      </div>
+    </section>
+  </div>
+
+  <script is:inline define:vars={{ colors: colors.map((c) => ({ slug: c.slug, label: c.label })) }}>
+    (() => {
+      const form = document.getElementById('matcher');
+      const RULES = {
+        cool:    { everyday: ['nude', 'pink', 'white'], seasonal: ['blue', 'purple', 'pink'], statement: ['red', 'black', 'blue'] },
+        neutral: { everyday: ['nude', 'pink', 'white'], seasonal: ['red', 'green', 'purple'], statement: ['black', 'red', 'green'] },
+        warm:    { everyday: ['nude', 'white', 'pink'], seasonal: ['red', 'green', 'purple'], statement: ['red', 'black', 'green'] },
+      };
+      const DEPTH_NOTE = {
+        light: 'On lighter hands, keep deep shades glossy: matte reads heavier than you expect.',
+        medium: 'Medium depth carries almost anything; sheer washes will read softer than the bottle.',
+        tan: 'On tan and olive hands, warm reds, greens and chrome read strongest; ashy nudes can look grey.',
+        deep: 'On deeper hands, saturated colour and metallics read beautifully: pick nudes with warmth rather than beige.',
+      };
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const d = Object.fromEntries(new FormData(form));
+        const picks = RULES[d.tone][d.mood];
+        const byslug = Object.fromEntries(colors.map((c) => [c.slug, c]));
+        const list = document.getElementById('mlist');
+        list.innerHTML = '';
+        for (const p of picks) {
+          const c = byslug[p];
+          if (!c) continue;
+          const a = document.createElement('a');
+          a.href = '/color/' + c.slug + '/';
+          a.textContent = c.label + ' nails';
+          list.appendChild(a);
+        }
+        document.getElementById('mnote').textContent = DEPTH_NOTE[d.depth];
+        const box = document.getElementById('mresult');
+        box.hidden = false;
+        box.scrollIntoView({ block: 'start' });
+      });
+    })();
+  </script>
+</BaseLayout>

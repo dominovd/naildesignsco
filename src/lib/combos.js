@@ -1,0 +1,308 @@
+import { COMBOS } from '../data/combos.js';
+import { AXES, AXIS_BY_ID, axisValue, hubHref } from '../data/taxonomy.js';
+import { scanImageDir, toneForSlot } from './images.js';
+
+/** Порядок осей в хлебных крошках: от самого широкого к самому узкому. */
+const CRUMB_ORDER = ['length', 'occasion', 'season', 'technique', 'color', 'shape'];
+
+/** Матрица вариантов галереи, когда у комбинации не заданы свои. */
+const VARIANT_MATRIX = [
+  ['Classic', 'classic finish'],
+  ['Glossy', 'glossy top coat'],
+  ['Matte', 'matte top coat'],
+  ['Chrome Accent', 'one chrome accent nail'],
+  ['Micro French', 'micro french tip'],
+  ['Glitter Accent', 'glitter accent nail'],
+  ['Ombre Fade', 'soft ombre fade'],
+  ['Minimal Line Art', 'thin line art accent'],
+  ['Two-Tone', 'two-tone alternating nails'],
+  ['Pearl Finish', 'pearl shimmer overlay'],
+  ['Sheer Wash', 'sheer single-coat wash'],
+  ['Bold Full Colour', 'full opaque colour'],
+];
+
+const GALLERY_SIZE = 12;
+
+function titleCase(s) {
+  return s.replace(/(^|[\s-])([a-z])/g, (_, p, c) => p + c.toUpperCase());
+}
+
+/** Человеческое название комбинации из тегов: «short square white french». */
+function tagPhrase(tags) {
+  return ['length', 'shape', 'color', 'technique']
+    .map((axis) => (tags[axis] ? axisValue(axis, tags[axis])?.label ?? tags[axis] : null))
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+}
+
+function buildVariants(combo) {
+  if (combo.variants?.length) return combo.variants.slice(0, GALLERY_SIZE);
+  const base = tagPhrase(combo.tags);
+  const noun = combo.h1.replace(/\s*Nail (Designs|Ideas)$/i, '');
+  return VARIANT_MATRIX.slice(0, GALLERY_SIZE).map(([label, spec]) => ({
+    title: `${label} ${noun} Nails`.replace(/\s+/g, ' '),
+    spec: [base, spec].filter(Boolean).join(', '),
+  }));
+}
+
+function buildCrumbs(combo) {
+  const crumbs = [{ label: 'Home', href: '/' }];
+  for (const axisId of CRUMB_ORDER) {
+    const slug = combo.tags[axisId];
+    if (!slug) continue;
+    const v = axisValue(axisId, slug);
+    if (!v) continue;
+    crumbs.push({
+      label: axisId === 'length' ? `${v.label} Nails` : v.label,
+      href: hubHref(axisId, slug),
+    });
+    if (crumbs.length >= 3) break;
+  }
+  return crumbs;
+}
+
+/**
+ * Фильтры над галереей.
+ *
+ * Каждый пункт: обычная ссылка на существующую страницу. Если у комбинации нет
+ * собственного URL, Google её не увидит (RECOMMENDATIONS.md §10), поэтому фильтр
+ * никогда не бывает чисто клиентским переключателем.
+ */
+function buildFilters(combo, all) {
+  const groups = [];
+  for (const axis of AXES) {
+    if (axis.id === 'occasion') continue;
+    const current = combo.tags[axis.id];
+    const options = axis.values
+      .map((v) => {
+        if (v.slug === current) return { label: v.label, href: hubHref(axis.id, v.slug), current: true };
+        const sibling = all.find(
+          (c) => c.slug !== combo.slug && c.tags[axis.id] === v.slug && sharesAnotherAxis(c, combo, axis.id),
+        );
+        return { label: v.label, href: sibling ? `/ideas/${sibling.slug}/` : hubHref(axis.id, v.slug), current: false };
+      })
+      .slice(0, 8);
+    if (!options.length) continue;
+    groups.push({
+      id: axis.id,
+      label: axis.label,
+      currentLabel: current ? axisValue(axis.id, current)?.label ?? 'Any' : 'Any',
+      options,
+    });
+  }
+  return groups;
+}
+
+function sharesAnotherAxis(a, b, exceptAxis) {
+  return Object.keys(b.tags).some((k) => k !== exceptAxis && a.tags[k] === b.tags[k]);
+}
+
+/** Насколько две комбинации «соседние»: совпадение по тегам. */
+function meshScore(a, b) {
+  let score = 0;
+  for (const [axis, val] of Object.entries(a.tags)) {
+    if (b.tags[axis] === val) score += axis === 'length' ? 1 : 2;
+  }
+  return score;
+}
+
+function buildRelated(combo, all, limit = 8) {
+  return all
+    .filter((c) => c.slug !== combo.slug)
+    .map((c) => ({ c, score: meshScore(combo, c) }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || b.c.volume - a.c.volume)
+    .slice(0, limit)
+    .map((x) => x.c);
+}
+
+/** Ссылки-хабы, на которые страница ссылается вверх. */
+function buildHubLinks(combo) {
+  return Object.entries(combo.tags)
+    .map(([axisId, slug]) => {
+      const v = axisValue(axisId, slug);
+      if (!v) return null;
+      return { axis: AXIS_BY_ID[axisId].label, label: v.label, href: hubHref(axisId, slug) };
+    })
+    .filter(Boolean);
+}
+
+function buildGallery(combo) {
+  const dir = `ideas/${combo.slug}`;
+  const files = scanImageDir(dir);
+  const variants = buildVariants(combo);
+  const visibleVariants = files.length ? variants.slice(0, files.length) : variants;
+  return visibleVariants.map((v, i) => ({
+    id: `${combo.slug}-${i + 1}`,
+    title: v.title,
+    spec: v.spec,
+    tone: toneForSlot(i),
+    src: files[i] ?? null,
+    alt: `${v.title}: ${v.spec}`,
+    slot: i + 1,
+    dir,
+  }));
+}
+
+function defaultSteps(combo) {
+  return [
+    { title: 'Prep', text: 'Shape the nails and gently buff the surface. Push back cuticles and clean with alcohol.' },
+    { title: 'Base', text: 'Apply a thin base coat and cure or let it dry fully before adding colour.' },
+    { title: 'Colour', text: `Build ${tagPhrase(combo.tags) || 'the colour'} in two thin coats rather than one thick one.` },
+    { title: 'Seal', text: 'Finish with a top coat, capping the free edge to stop early chipping.' },
+    { title: 'Finish', text: 'Add cuticle oil and moisturiser. Reapply oil daily to keep the finish from dulling.' },
+  ];
+}
+
+function defaultSupplies() {
+  return [
+    { name: 'Base Coat', kind: 'polish' },
+    { name: 'Colour Polish', kind: 'polish' },
+    { name: 'Glossy Top Coat', kind: 'polish' },
+    { name: 'Cuticle Oil', kind: 'care' },
+  ];
+}
+
+function defaultFaq(combo) {
+  const name = combo.h1.replace(/\s*Nail (Designs|Ideas)$/i, '').toLowerCase();
+  const techniqueAnswers = {
+    french: { q: `How thin should the tip line be?`, a: 'On short nails, keep the line close to 1 mm. Medium and long nails can carry a wider tip without making the nail bed look shorter.' },
+    gel: { q: `Does this design need a gel lamp?`, a: 'Only gel products need curing. Regular polish can create the same colour layout, but it will not have the same three-week wear time.' },
+    chrome: { q: `Why does chrome need a gel base?`, a: 'Chrome powder needs a smooth, partly cured no-wipe surface to grip evenly. Regular polish rarely gives the same clean reflection.' },
+    'cat-eye': { q: `What creates the moving cat-eye line?`, a: 'A magnet pulls metallic particles into a narrow band before the gel is cured. Holding the magnet closer makes the line sharper.' },
+    ombre: { q: `How do you keep the fade smooth?`, a: 'Use thin layers and overlap the two colours while they are still workable. Several light passes look cleaner than one heavy blend.' },
+  };
+  const shapeAnswers = {
+    almond: { q: `Does almond need extra length?`, a: 'A soft almond can work at medium length. Very short nails usually suit oval or squoval better because there is not enough free edge to form the taper.' },
+    square: { q: `How do square nails avoid corner chips?`, a: 'Keep the corners slightly softened, cap the free edge with top coat, and file snags before they turn into splits.' },
+    coffin: { q: `Do coffin nails need extensions?`, a: 'Usually, yes. The side taper and flat tip need enough length to keep their proportions and strength.' },
+  };
+  const colourAnswers = {
+    black: { q: `Is glossy or matte black easier to wear?`, a: 'Glossy black is easier to maintain because oil marks and edge wear are less obvious. Matte black needs more careful cleaning.' },
+    pink: { q: `Which pink hides regrowth best?`, a: 'A sheer milky pink close to the natural nail bed grows out most softly. Hot pink gives more contrast and needs a cleaner cuticle line.' },
+    red: { q: `How do I choose the right red?`, a: 'Blue-red shades look crisp and classic; warmer tomato and coral reds feel brighter. Burgundy softens a long or angular shape.' },
+    nude: { q: `How should a nude shade match the skin?`, a: 'Match the undertone rather than trying to copy the exact depth. A little contrast keeps the nail from disappearing into the hand.' },
+    white: { q: `How do I keep white polish from looking streaky?`, a: 'Use two or three thin coats over a smoothing base. Thick white layers cure unevenly and make the surface look bulky.' },
+  };
+  const contextual = techniqueAnswers[combo.tags.technique]
+    ?? shapeAnswers[combo.tags.shape]
+    ?? colourAnswers[combo.tags.color]
+    ?? { q: `What is the easiest way to adapt this look?`, a: 'Keep the main colour and simplify the accent work. One detailed nail per hand usually gives the same effect with less upkeep.' };
+
+  return [
+    { q: `How long do ${name} nails last?`, a: `The expected wear is ${combo.glance?.wear ?? '2–3 weeks'}. Regular polish usually lasts less than gel, while extensions need an infill as the natural nail grows.` },
+    contextual,
+    { q: `What shape works best for ${name} nails?`, a: `${combo.glance?.bestShape ?? 'Square and almond'} give this design the clearest proportions without adding unnecessary length.` },
+    { q: `How much do ${name} nails cost at a salon?`, a: `A typical appointment is ${combo.glance?.price ?? '$40 – $70'}. Detailed art, removal, repairs, and extensions can increase the final price.` },
+  ];
+}
+
+function defaultWhy(combo) {
+  const insights = {
+    length: {
+      short: 'Short nails keep the free edge out of the way and put more visual weight on colour and finish. Fine details, narrow tips, and sheer bases preserve length without relying on extensions.',
+    },
+    shape: {
+      almond: 'Almond sidewalls taper gradually, so the eye follows a longer line through the fingertip. A soft point keeps that effect wearable and avoids the fragility of a stiletto tip.',
+      square: 'A square outline uses the full width of the natural nail for strength. The flat tip gives block colour and linear details a clean edge, especially at short lengths.',
+      coffin: 'Coffin nails balance a tapered sidewall with a flat tip. The broad centre gives saturated colour room to read, while the narrowing sides keep the shape from looking heavy.',
+    },
+    color: {
+      black: 'Black creates the strongest contrast against the skin and makes the outline of the nail immediately visible. A controlled shine or one reflective accent prevents the surface from looking flat.',
+      pink: 'Pink can sit close to the natural nail bed or create a bright colour statement, depending on opacity. That range makes it easy to adjust the same idea from workday to holiday wear.',
+      red: 'Red holds its colour identity in every finish, from sheer cherry to opaque burgundy. The exact undertone changes the mood more than extra decoration does.',
+      nude: 'A nude base reduces the contrast at the cuticle, so regrowth looks softer. Matching undertone rather than exact skin depth keeps the result natural without making the nail disappear.',
+      white: 'White gives fine lines and clean negative space maximum definition. Thin coats are important because opaque white shows ridges and uneven application more quickly than softer shades.',
+    },
+    technique: {
+      french: 'A French tip defines the free edge without covering the whole nail. Adjusting the line width changes the proportions, which is why a micro tip works especially well on short nails.',
+      gel: 'Gel holds a smooth surface and sealed edge longer than regular polish. That durability suits short nails that take frequent contact from typing, cleaning, and everyday work.',
+      chrome: 'Chrome reflects the surrounding light instead of reading as one flat colour. Pearl powders soften the effect, while mirror powders make the nail shape more prominent.',
+      'cat-eye': 'Cat-eye gel creates depth with a magnetic band rather than painted detail. The line shifts as the hand moves, so the design stays visible in both photographs and everyday light.',
+      ombre: 'An ombre fade removes the hard boundary between two shades. A nude-to-white blend disguises regrowth, while brighter colour pairings make the gradient the main feature.',
+    },
+    season: {
+      summer: 'Summer designs benefit from clear colour and uncomplicated details that still read in bright daylight. Coral, white, aqua, and sheer pink also pair easily with short practical shapes.',
+    },
+    occasion: {
+      christmas: 'Christmas nails work best when festive colour is balanced with a finish you can wear beyond one event. Red, green, gold, and fine snowflake details stay recognisable without covering every nail.',
+      wedding: 'Wedding guest nails should photograph cleanly without competing with clothes, jewellery, or the bride. Sheer bases and precise details also make chips and regrowth less noticeable across a long weekend.',
+    },
+  };
+
+  const paragraphs = ['occasion', 'season', 'technique', 'shape', 'color', 'length']
+    .map((axis) => insights[axis]?.[combo.tags[axis]])
+    .filter(Boolean)
+    .slice(0, 2);
+
+  if (paragraphs.length < 2) paragraphs.push(combo.answer);
+  return paragraphs;
+}
+
+/** Строка для мастера: то, что копирует кнопка «Copy for salon». */
+export function salonSpec(item, combo) {
+  return item.spec ? titleCaseSpec(item.spec) : titleCaseSpec(tagPhrase(combo.tags));
+}
+
+function titleCaseSpec(s) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/**
+ * Короткое имя комбинации без хвоста «Nail Designs / Nail Ideas».
+ * Все заголовки на странице строятся из него + « Nails», а не через склейку на месте:
+ * иначе на части из 375 страниц получается «Short French Tip Tips Work».
+ */
+export function shortName(h1) {
+  return h1.replace(/\s*Nail\s+(Designs|Ideas)$/i, '').replace(/\s*Nails$/i, '').trim();
+}
+
+/** Полностью достроенная комбинация. */
+export function enrich(combo, all = COMBOS) {
+  const name = shortName(combo.h1);
+  return {
+    ...combo,
+    name,
+    nameNails: `${name} Nails`,
+    href: `/ideas/${combo.slug}/`,
+    crumbs: buildCrumbs(combo),
+    gallery: buildGallery(combo),
+    filters: buildFilters(combo, all),
+    related: buildRelated(combo, all).map((c) => ({
+      slug: c.slug,
+      h1: c.h1,
+      name: shortName(c.h1),
+      nameNails: `${shortName(c.h1)} Nails`,
+      href: `/ideas/${c.slug}/`,
+      dir: `ideas/${c.slug}`,
+    })),
+    hubLinks: buildHubLinks(combo),
+    steps: combo.steps ?? defaultSteps(combo),
+    supplies: combo.supplies ?? defaultSupplies(),
+    faq: combo.faq ?? defaultFaq(combo),
+    why: combo.why ?? defaultWhy(combo),
+    glance: combo.glance ?? { wear: '2–3 weeks', bestShape: 'Square, almond', salonTime: '45–60 minutes', price: '$40 – $70' },
+    meta: combo.meta ?? { bestFor: 'Any length', lasts: '2–3 weeks', difficulty: 'Medium' },
+    relatedSearches: (combo.relatedSearches ?? []).map((q) => ({ label: q, href: `/search/?q=${encodeURIComponent(q)}` })),
+  };
+}
+
+export const allCombos = () => COMBOS.map((c) => enrich(c));
+
+export const comboBySlug = (slug) => {
+  const found = COMBOS.find((c) => c.slug === slug);
+  return found ? enrich(found) : null;
+};
+
+/** Комбинации, относящиеся к значению оси: для страницы хаба. */
+export const combosForAxis = (axisId, valueSlug) =>
+  COMBOS.filter((c) => c.tags[axisId] === valueSlug).map((c) => enrich(c));
+
+/** Витрина главной. */
+export const featuredCombos = (limit = 16) =>
+  [...COMBOS].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || b.volume - a.volume)
+    .slice(0, limit)
+    .map((c) => enrich(c));
+
+export { titleCase };

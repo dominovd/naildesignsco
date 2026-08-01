@@ -1,0 +1,14 @@
+---
+const { item, eager = false } = Astro.props;
+---
+{item.src ? (
+  <img src={item.src} alt={item.alt ?? item.title} width="600" height="800"
+       loading={eager ? 'eager' : 'lazy'} decoding={eager ? 'sync' : 'async'}
+       fetchpriority={eager ? 'high' : undefined} />
+) : (
+  <span class="ph">
+    <b>3:4</b>
+    <span>slot {item.slot ?? 1}</span>
+    <span>tone: {item.tone ?? 'light'}</span>
+  </span>
+)}

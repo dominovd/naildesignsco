@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+---
+<BaseLayout
+  title="About Nail Designs"
+  description="What this site is, how the ideas are put together, and how to use the save and copy-for-salon tools."
+>
+  <div class="wrap">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'About', href: '/about/' }]} />
+    <header class="section" style="margin-top:0">
+      <h1>About Nail Designs</h1>
+      <p class="lede">
+        A catalogue of nail ideas organised the way people actually choose them: by length, shape,
+        colour, season, technique and occasion.
+      </p>
+    </header>
+    <section class="section two-col">
+      <div>
+        <h2 id="how-it-works">How it works</h2>
+        <p>
+          Every collection page pairs a gallery with the practical detail a photo cannot carry: how long
+          the look wears, which shape it needs, what it costs at a salon, and how to approximate it at home.
+        </p>
+        <p>
+          Tap the heart on any idea to keep it. Everything you save stays on your own device: there is no
+          account and nothing is uploaded. “Copy for salon” turns a look into a plain-language description
+          your nail artist can work from, which travels better than a screenshot.
+        </p>
+      </div>
+      <div>
+        <h2>Editorial notes</h2>
+        <p>
+          Wear times and prices are typical US ranges and vary by city and by technician. Anything requiring
+          curing, extensions or hard gel is salon work; the step-by-steps cover what holds up at home.
+        </p>
+        <p>Some product links are affiliate links. They never change which looks appear or how they are ordered.</p>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

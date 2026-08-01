@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+---
+<BaseLayout
+  title="Your Saved Nail Ideas"
+  description="The nail designs you saved, kept on this device. Copy any of them as a description for your nail artist."
+  noindex={true}
+>
+  <div class="wrap">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Saved Ideas', href: '/saved/' }]} />
+
+    <header class="section" style="margin-top:0">
+      <h1>Your saved ideas</h1>
+      <p class="lede">
+        Saved on this device only: nothing is uploaded. Use “Copy for salon” to hand your artist a
+        plain-language description instead of a screenshot.
+      </p>
+    </header>
+
+    <section class="section">
+      <div class="grid" id="saved-grid"></div>
+      <p id="saved-empty" class="muted" hidden>
+        Nothing saved yet. Tap the heart on any idea to keep it here.
+        <a href="/ideas/">Browse all ideas →</a>
+      </p>
+      <p style="margin-top:18px">
+        <button class="btn btn--plain" type="button" id="copy-all">Copy all for salon</button>
+      </p>
+    </section>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const KEY = 'nd.saved.v1';
+      const grid = document.getElementById('saved-grid');
+      const empty = document.getElementById('saved-empty');
+      const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+
+      const paint = () => {
+        const items = Object.values(read()).sort((a, b) => b.at - a.at);
+        grid.innerHTML = '';
+        empty.hidden = items.length > 0;
+        for (const it of items) {
+          const el = document.createElement('article');
+          el.className = 'card';
+          el.setAttribute('data-saved-row', '');
+          el.innerHTML =
+            '<button class="icon-btn card__save" type="button" data-remove="' + it.id + '" aria-pressed="true" aria-label="Remove">' +
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5s-7.5-4.7-7.5-9.8A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 3.1c0 5.1-7.5 9.8-7.5 9.8z"/></svg></button>' +
+            '<a class="card__media" href="' + it.href + '">' +
+            (it.src ? '<img src="' + it.src + '" alt="' + it.title + '">'
+                    : '<span class="ph"><b>3:4</b><span>saved</span></span>') +
+            '</a>' +
+            '<div class="card__body"><div><a class="card__title" href="' + it.href + '">' + it.title + '</a>' +
+            '<div class="card__sub">Copy for salon</div></div>' +
+            '<button class="icon-btn card__copy" type="button" data-copy="' + (it.spec || it.title) + '" aria-label="Copy">' +
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 9h9v11H9zM6 4h9v3H6v10H3V4z"/></svg></button></div>';
+          grid.appendChild(el);
+        }
+      };
+
+      document.getElementById('copy-all').addEventListener('click', async (e) => {
+        const items = Object.values(read());
+        if (!items.length) return;
+        const text = items.map((i) => '• ' + i.title + ': ' + (i.spec || '')).join('\n');
+        try { await navigator.clipboard.writeText(text); } catch {}
+        e.currentTarget.textContent = 'Copied';
+        setTimeout(() => (e.currentTarget.textContent = 'Copy all for salon'), 1400);
+      });
+
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('[data-remove]')) setTimeout(paint, 0);
+      });
+
+      paint();
+    })();
+  </script>
+</BaseLayout>

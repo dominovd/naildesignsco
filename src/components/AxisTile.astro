@@ -1,0 +1,26 @@
+---
+import Icon from './Icon.astro';
+import { scanImageDir } from '../lib/images.js';
+/**
+ * Плитка входа по оси (главная) и плитка повода.
+ * Картинка берётся из public/images/<dir>/: первый файл в папке.
+ */
+const { label, href, dir, ratio = '3 / 4' } = Astro.props;
+const src = scanImageDir(dir)[0] ?? null;
+---
+<a class="card tile" href={href} style={`--card-ratio:${ratio}`}>
+  <span class="card__media">
+    {src
+      ? <img src={src} alt={label} width="600" height="800" loading="lazy" decoding="async" />
+      : <span class="ph"><b>{ratio.replace(/\s/g, '')}</b><span>{dir}</span></span>}
+  </span>
+  <span class="card__body">
+    <span class="card__title">{label}</span>
+    <Icon name="arrow" size={15} />
+  </span>
+</a>
+
+<style>
+  .tile .card__body { align-items: center; }
+  .tile:hover .card__title { color: var(--accent); }
+</style>

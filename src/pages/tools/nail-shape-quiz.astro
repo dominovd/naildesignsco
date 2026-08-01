@@ -1,0 +1,133 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { AXIS_BY_ID, hubHref } from '../../data/taxonomy.js';
+
+const shapes = AXIS_BY_ID.shape.values;
+const questions = [
+  {
+    id: 'bed',
+    legend: 'How wide is your nail bed?',
+    options: [
+      { v: 'wide', label: 'Wider than it is long' },
+      { v: 'even', label: 'About square' },
+      { v: 'narrow', label: 'Longer than it is wide' },
+    ],
+  },
+  {
+    id: 'length',
+    legend: 'How much length do you keep?',
+    options: [
+      { v: 'short', label: 'Short: at or just past the fingertip' },
+      { v: 'medium', label: 'Medium: a few millimetres of free edge' },
+      { v: 'long', label: 'Long, or I wear extensions' },
+    ],
+  },
+  {
+    id: 'hands',
+    legend: 'What do you use your hands for most?',
+    options: [
+      { v: 'rough', label: 'Typing, lifting, cleaning: a lot of contact' },
+      { v: 'normal', label: 'Normal daily use' },
+      { v: 'careful', label: 'I can be careful with them' },
+    ],
+  },
+  {
+    id: 'look',
+    legend: 'What should the result read as?',
+    options: [
+      { v: 'natural', label: 'Natural and low-key' },
+      { v: 'elegant', label: 'Elegant and elongating' },
+      { v: 'bold', label: 'Bold, I want it noticed' },
+    ],
+  },
+];
+---
+<BaseLayout
+  title="Nail Shape Quiz: Find the Shape That Suits Your Hands"
+  description="Four questions to find the nail shape that suits your nail bed, length and daily wear. No email required."
+>
+  <div class="wrap">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Nail Shape Quiz', href: '/tools/nail-shape-quiz/' }]} />
+
+    <header class="section" style="margin-top:0">
+      <h1>Which nail shape suits you?</h1>
+      <p class="lede">
+        Four questions, no email. The result is a shape plus the collections built on it.
+        shape does more for how your hands read than colour ever will.
+      </p>
+    </header>
+
+    <form class="quiz section" id="quiz">
+      {questions.map((q) => (
+        <fieldset>
+          <legend>{q.legend}</legend>
+          {q.options.map((o, i) => (
+            <label>
+              <input type="radio" name={q.id} value={o.v} required checked={i === 1} />
+              <span>{o.label}</span>
+            </label>
+          ))}
+        </fieldset>
+      ))}
+      <button class="btn btn--solid" type="submit">Find my shape</button>
+    </form>
+
+    <section class="section" id="result" hidden>
+      <h2>Your shape: <span id="result-name"></span></h2>
+      <p class="lede" id="result-why"></p>
+      <p><a class="btn btn--solid" id="result-link" href="/">See designs for this shape</a></p>
+      <p class="small muted" id="result-alt"></p>
+    </section>
+
+    <section class="section">
+      <h2>All shapes</h2>
+      <div class="linkrow">
+        {shapes.map((s) => <a href={hubHref('shape', s.slug)}>{s.label} nails</a>)}
+      </div>
+    </section>
+  </div>
+
+  <script is:inline define:vars={{ shapes: shapes.map((s) => ({ slug: s.slug, label: s.label, blurb: s.blurb })) }}>
+    (() => {
+      const byslug = Object.fromEntries(shapes.map((s) => [s.slug, s]));
+      const form = document.getElementById('quiz');
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const d = Object.fromEntries(new FormData(form));
+        const score = { almond: 0, coffin: 0, square: 0, stiletto: 0, oval: 0 };
+
+        if (d.bed === 'wide') { score.almond += 2; score.oval += 2; }
+        if (d.bed === 'even') { score.square += 2; score.almond += 1; }
+        if (d.bed === 'narrow') { score.square += 1; score.coffin += 1; score.almond += 1; }
+
+        if (d.length === 'short') { score.square += 3; score.oval += 2; score.almond += 1; score.coffin -= 2; score.stiletto -= 3; }
+        if (d.length === 'medium') { score.almond += 3; score.square += 1; score.oval += 1; }
+        if (d.length === 'long') { score.coffin += 3; score.stiletto += 2; score.almond += 1; }
+
+        if (d.hands === 'rough') { score.square += 2; score.oval += 2; score.stiletto -= 3; score.coffin -= 1; }
+        if (d.hands === 'careful') { score.stiletto += 1; score.coffin += 1; }
+
+        if (d.look === 'natural') { score.oval += 2; score.square += 1; }
+        if (d.look === 'elegant') { score.almond += 2; score.oval += 1; }
+        if (d.look === 'bold') { score.stiletto += 2; score.coffin += 2; }
+
+        const ranked = Object.entries(score).sort((a, b) => b[1] - a[1]);
+        const win = byslug[ranked[0][0]];
+        const second = byslug[ranked[1][0]];
+
+        document.getElementById('result-name').textContent = win.label;
+        document.getElementById('result-why').textContent = win.blurb;
+        const link = document.getElementById('result-link');
+        link.href = '/shape/' + win.slug + '/';
+        link.textContent = 'See ' + win.label.toLowerCase() + ' nail designs';
+        document.getElementById('result-alt').textContent =
+          'Close second: ' + second.label + ': ' + second.blurb;
+        const box = document.getElementById('result');
+        box.hidden = false;
+        box.scrollIntoView({ block: 'start' });
+      });
+    })();
+  </script>
+</BaseLayout>

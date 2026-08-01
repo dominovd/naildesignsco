@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+---
+<BaseLayout title="Privacy Policy | Nail Designs" description="How Nail Designs handles saved ideas, search activity, email addresses, cookies, and third-party services.">
+  <div class="wrap">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Privacy', href: '/privacy/' }]} />
+    <header class="section" style="margin-top:0">
+      <h1>Privacy Policy</h1>
+      <p class="lede">This page explains what the current site stores, what stays on your device, and what may change when optional services are introduced.</p>
+      <p class="small muted">Last updated: 1 August 2026</p>
+    </header>
+    <section class="section" style="max-width:70ch">
+      <h2>Saved ideas</h2>
+      <p>Saved looks are stored in your browser's local storage on the device you are using. They are not attached to an account or uploaded by the save feature. Clearing site data in your browser removes that saved list.</p>
+
+      <h2>Search and quiz answers</h2>
+      <p>Catalogue searches, the nail-shape quiz, and the colour matcher run in your browser. The current version does not send your answers to a profile or use them to identify you.</p>
+
+      <h2>Server logs</h2>
+      <p>Like most websites, the hosting service may process basic request data such as an IP address, browser type, requested page, and time of access. This information is used for security, reliability, and technical diagnostics under the hosting provider's retention rules.</p>
+
+      <h2>Analytics, advertising, and cookies</h2>
+      <p>The current site build does not load third-party analytics or advertising scripts. If those services are enabled, this policy and the consent controls will be updated before they are used where consent is required. Essential browser storage used for saved ideas does not track activity across other websites.</p>
+
+      <h2>Email subscriptions</h2>
+      <p>If you subscribe to email updates, the address you provide will be used to send the messages you requested and to manage unsubscribe requests. It will not be sold. Every marketing email will include an unsubscribe option.</p>
+
+      <h2>External links</h2>
+      <p>Some pages may link to retailers, nail professionals, or other third-party sites. Their privacy practices are controlled by their own policies, not by Nail Designs.</p>
+
+      <h2>Your choices</h2>
+      <p>You can remove saved ideas by deleting them on the Saved Ideas page or by clearing local site data. You can also decline non-essential cookies if optional analytics or advertising services are introduced later.</p>
+
+      <h2>Policy updates</h2>
+      <p>Material changes will be reflected on this page with a revised date. The policy will also be updated when the site begins using a new analytics, advertising, email, or hosting service that changes how personal data is handled.</p>
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,13 @@
+---
+const { name, size = 16 } = Astro.props;
+const paths = {
+  heart:
+    'M12 20.5s-7.5-4.7-7.5-9.8A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 3.1c0 5.1-7.5 9.8-7.5 9.8z',
+  copy: 'M9 9h9v11H9zM6 4h9v3H6v10H3V4z',
+  arrow: 'M5 12h13m0 0-5-5m5 5-5 5',
+};
+---
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+     stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d={paths[name]} />
+</svg>

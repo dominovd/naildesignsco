@@ -1,0 +1,25 @@
+---
+/**
+ * Фильтры над галереей. Каждый пункт: настоящая ссылка на существующий URL,
+ * а не клиентский переключатель: иначе соседние комбинации не попадут в индекс.
+ */
+const { groups = [], quickLinks = [] } = Astro.props;
+---
+<div class="filters">
+  {groups.map((g) => (
+    <details class="filter">
+      <summary>{g.label}: {g.currentLabel}</summary>
+      <div class="filter__menu">
+        {g.options.map((o) => (
+          <a href={o.href} aria-current={o.current ? 'page' : undefined}>{o.label}</a>
+        ))}
+      </div>
+    </details>
+  ))}
+
+  {quickLinks.length > 0 && (
+    <div class="linkrow" style="margin-left:auto">
+      {quickLinks.map((l) => <a href={l.href}>{l.label}</a>)}
+    </div>
+  )}
+</div>

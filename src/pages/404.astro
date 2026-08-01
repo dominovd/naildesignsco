@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { AXES, hubHref } from '../data/taxonomy.js';
+---
+<BaseLayout title="Page not found: Nail Designs" description="That page does not exist." noindex={true}>
+  <div class="wrap">
+    <header class="section">
+      <h1>That page does not exist</h1>
+      <p class="lede">Try one of the axes below, or search the catalogue.</p>
+      <p><a class="btn btn--solid" href="/search/">Search nail ideas</a></p>
+    </header>
+    <section class="section">
+      <div class="linkrow">
+        {AXES.flatMap((a) => a.values.slice(0, 3).map((v) => (
+          <a href={hubHref(a.id, v.slug)}>{v.label} nails</a>
+        )))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,179 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import FilterBar from '../../components/FilterBar.astro';
+import IdeaCard from '../../components/IdeaCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import FaqBlock from '../../components/FaqBlock.astro';
+import Icon from '../../components/Icon.astro';
+import { COMBOS } from '../../data/combos.js';
+import { enrich } from '../../lib/combos.js';
+import { scanImageDir } from '../../lib/images.js';
+
+export function getStaticPaths() {
+  return COMBOS.map((c) => ({ params: { slug: c.slug }, props: { slug: c.slug } }));
+}
+
+const { slug } = Astro.props;
+const combo = enrich(COMBOS.find((c) => c.slug === slug));
+const site = Astro.site?.origin ?? 'https://naildesignsco.com';
+
+// Быстрые ссылки справа от фильтров: ближайшие соседи по мешу.
+const quickLinks = combo.related.slice(0, 4).map((r) => ({ label: r.name, href: r.href }));
+
+// ImageObject на каждое изображение: вход в image pack (98% выдач в нише).
+const imageLd = combo.gallery
+  .filter((g) => g.src)
+  .map((g) => ({
+    '@context': 'https://schema.org',
+    '@type': 'ImageObject',
+    contentUrl: new URL(g.src, site).href,
+    name: g.title,
+    caption: g.alt,
+    representativeOfPage: g.slot === 1,
+  }));
+
+const howToLd = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: `How to create ${combo.h1.toLowerCase()}`,
+  step: combo.steps.map((s, i) => ({
+    '@type': 'HowToStep',
+    position: i + 1,
+    name: s.title,
+    text: s.text,
+  })),
+};
+
+const title = `${combo.h1} | ${combo.gallery.length} Ideas to Save`;
+const description = combo.answer.slice(0, 155);
+const preload = combo.gallery[0]?.src ?? undefined;
+---
+<BaseLayout title={title} description={description} preloadImage={preload} jsonLd={[howToLd, ...imageLd]}>
+  <div class="wrap">
+    <Breadcrumbs crumbs={combo.crumbs} />
+
+    <header class="section" style="margin-top:0">
+      <h1>{combo.h1}</h1>
+      <p class="lede">{combo.answer}</p>
+      <p class="small muted">
+        <strong>Best for:</strong> {combo.meta.bestFor} · <strong>Lasts:</strong> {combo.meta.lasts} ·
+        <strong>Difficulty:</strong> {combo.meta.difficulty}
+      </p>
+    </header>
+
+    <section class="section">
+      <h2>Explore {combo.nameNails}</h2>
+
+      <FilterBar groups={combo.filters} quickLinks={quickLinks} />
+
+      <div class="grid">
+        {combo.gallery.slice(0, 8).map((g, i) => <IdeaCard item={g} eager={i === 0} />)}
+      </div>
+
+      <AdSlot id={`combo-${combo.slug}`} />
+
+      <div class="grid">
+        {combo.gallery.slice(8).map((g) => <IdeaCard item={g} />)}
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>{combo.nameNails} at a Glance</h2>
+      <div class="table-wrap">
+        <table class="glance">
+          <thead>
+            <tr><th>Wear</th><th>Best shape</th><th>Salon time</th><th>Typical price</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{combo.glance.wear}</td>
+              <td>{combo.glance.bestShape}</td>
+              <td>{combo.glance.salonTime}</td>
+              <td>{combo.glance.price}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>How to Create {combo.nameNails}</h2>
+      <ol class="steps">
+        {combo.steps.map((s, i) => (
+          <li>
+            <span class="n">{i + 1}</span>
+            <div>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="small muted" style="margin-top:12px">
+        Extensions, hard gel, and advanced curing techniques are best handled by a trained nail artist.
+        The steps above focus on methods that can hold up safely at home.
+      </p>
+    </section>
+
+    <section class="section">
+      <h2>What You'll Need</h2>
+      <div class="supplies">
+        {combo.supplies.map((s) => (
+          <div class="supply">
+            <div class="supply__ph" aria-hidden="true"><span class={`supply-shape supply-shape--${s.kind}`}></span></div>
+            <div class="supply__name">{s.name}</div>
+          </div>
+        ))}
+      </div>
+      <p class="small muted" style="margin-top:10px">
+        Start with the base, colour, and finishing products listed here. A fine brush or guide is only
+        necessary when the design uses a precise tip or line.
+      </p>
+    </section>
+
+    <section class="section">
+      <h2>More Nail Ideas Like This</h2>
+      <div class="grid grid--thumbs">
+        {combo.related.map((r) => (
+          <IdeaCard
+            item={{ id: `rel-${combo.slug}-${r.slug}`, title: r.nameNails, spec: '', src: scanImageDir(r.dir)[0] ?? null, tone: 'light', slot: 1 }}
+            href={r.href}
+            compact
+          />
+        ))}
+      </div>
+    </section>
+
+    {combo.relatedSearches.length > 0 && (
+      <section class="section">
+        <h2>Related Searches</h2>
+        <div class="linkrow">
+          {combo.relatedSearches.map((r) => <a href={r.href}>{r.label}</a>)}
+        </div>
+      </section>
+    )}
+
+    <section class="section two-col">
+      <div>
+        <h2>Why {combo.nameNails} Work</h2>
+        {combo.why.map((p) => <p>{p}</p>)}
+        <div class="linkrow">
+          {combo.hubLinks.map((h) => <a href={h.href}>{h.label} nails</a>)}
+        </div>
+      </div>
+      <div>
+        <h2>{combo.name} FAQs</h2>
+        <FaqBlock items={combo.faq} />
+      </div>
+    </section>
+
+    <section class="section band band--cta">
+      <div>
+        <h2 style="font-size:22px"><Icon name="heart" size={18} /> Keep your favourites together</h2>
+        <p class="small" style="margin:4px 0 0">Save looks you love and find them anytime.</p>
+      </div>
+      <a class="btn btn--solid" href="/saved/">View Saved Ideas</a>
+    </section>
+  </div>
+</BaseLayout>

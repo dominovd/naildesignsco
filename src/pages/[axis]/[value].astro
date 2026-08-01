@@ -1,0 +1,151 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import IdeaCard from '../../components/IdeaCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import FaqBlock from '../../components/FaqBlock.astro';
+import { AXES, AXIS_BY_ID, hubHref } from '../../data/taxonomy.js';
+import { allCombos, combosForAxis } from '../../lib/combos.js';
+
+/**
+ * Хаб оси: /shape/almond/, /color/pink/, /length/short/ и т.д.
+ * Линкует вниз на все свои комбинации и вбок на соседние значения той же оси.
+ */
+export function getStaticPaths() {
+  return AXES.flatMap((axis) =>
+    axis.values.map((v) => ({
+      params: { axis: axis.slug, value: v.slug },
+      props: { axisId: axis.id, valueSlug: v.slug },
+    })),
+  );
+}
+
+const { axisId, valueSlug } = Astro.props;
+const axis = AXIS_BY_ID[axisId];
+const value = axis.values.find((v) => v.slug === valueSlug);
+
+const own = combosForAxis(axisId, valueSlug);
+const fallback = allCombos().filter((c) => !own.some((o) => o.slug === c.slug)).slice(0, 8);
+const related = fallback.slice(0, 4);
+const noindex = own.length === 0;
+
+const siblings = axis.values.filter((v) => v.slug !== valueSlug);
+// «Short» + «Nail Designs» = «Short Nail Designs», а не «Short Nails Nail Designs».
+const label = value.label;
+const crumbLabel = axisId === 'length' ? `${value.label} Nails` : value.label;
+const h1 = `${label} Nail Designs`;
+
+const guidanceByAxis = {
+  length: `Keep the free edge close to the fingertip and choose a shape that does not catch during daily work. Fine lines, sheer colour, and a narrow French tip preserve visual length without requiring extensions.`,
+  shape: `Check the sidewalls before choosing this shape. The strongest version follows the natural width of the nail bed instead of forcing a narrow tip, and regular filing keeps the outline balanced as it grows.`,
+  color: `Compare the shade in daylight before committing to a full set. A sheer coat softens the colour and hides regrowth; an opaque coat creates more contrast and usually needs cleaner maintenance at the cuticle.`,
+  season: `Seasonal colour works best when the finish fits your routine. Use sheer or glossy versions for longer wear, then add one small accent rather than repeating detailed art across every nail.`,
+  technique: `The finished look depends on preparation and removal as much as application. Ask which base system is being used, how it should be removed, and whether the effect can be refreshed without replacing the full set.`,
+  occasion: `Plan the appointment around wear time rather than the event date alone. A gel set is usually best applied several days before the occasion, leaving time to fix a chip or adjust the shape.`,
+};
+
+const careByAxis = {
+  length: `Use cuticle oil daily and file small snags before they split. Short nails usually need less structural product, but the free edge still benefits from a sealed top coat.`,
+  shape: `File with the existing outline instead of taking width from the stress points. If corners or sidewalls start to crack, shorten the nail before reshaping it.`,
+  color: `Wear gloves for cleaning and reapply cuticle oil after washing. Dark and highly saturated shades show edge wear first, while sheer shades make regrowth less obvious.`,
+  season: `Choose a design you will still want after the event or weather changes. A removable accent is easier to update than a full set of detailed art.`,
+  technique: `Do not peel cured product from the nail plate. Follow the correct soak-off or file-off method for the system, and use a professional when the product type is uncertain.`,
+  occasion: `Book removal or infill at the same time as the original service if the design uses extensions, hard gel, or detailed art that will be difficult to maintain at home.`,
+};
+
+const guidance = guidanceByAxis[axisId];
+const care = careByAxis[axisId];
+const faq = [
+  { q: `What defines ${label.toLowerCase()} nail designs?`, a: value.blurb },
+  { q: `How should I choose this ${label.toLowerCase()} look?`, a: guidance },
+  { q: `How do I maintain ${label.toLowerCase()} nails?`, a: care },
+  { q: 'Can I save a design for my nail artist?', a: 'Yes. Tap the heart on any idea, then use “Copy for salon” to copy a clear description your artist can use during the appointment.' },
+];
+
+const collectionLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: h1,
+  description: value.blurb,
+  hasPart: own.map((c) => ({
+    '@type': 'WebPage',
+    name: c.h1,
+    url: new URL(c.href, Astro.site ?? 'https://naildesignsco.com').href,
+  })),
+};
+---
+<BaseLayout
+  title={`${h1} | Ideas by ${axis.label}`}
+  description={value.blurb}
+  jsonLd={[collectionLd]}
+  noindex={noindex}
+>
+  <div class="wrap">
+    <Breadcrumbs
+      crumbs={[
+        { label: 'Home', href: '/' },
+        { label: axis.navLabel, href: axis.navHref ?? `/${axis.slug}/` },
+        { label: crumbLabel, href: hubHref(axisId, valueSlug) },
+      ]}
+    />
+
+    <header class="section" style="margin-top:0">
+      <h1>{h1}</h1>
+      <p class="lede">{value.blurb}</p>
+    </header>
+
+    <div class="chips" aria-label={`Other ${axis.label.toLowerCase()} options`}>
+      <a class="chip" href={hubHref(axisId, valueSlug)} aria-current="page">{value.label}</a>
+      {siblings.map((s) => <a class="chip" href={hubHref(axisId, s.slug)}>{s.label}</a>)}
+    </div>
+
+    <section class="section">
+      <h2>{label} nail collections</h2>
+      {own.length > 0 ? <div class="grid">
+        {own.slice(0, 8).map((c, i) => (
+          <IdeaCard item={{ ...c.gallery[0], id: `hub-${axisId}-${c.slug}`, title: c.h1 }} href={c.href} eager={i === 0} />
+        ))}
+      </div> : <p class="lede">Use the guide below to choose this look, then browse the related collections for designs with a similar shape, colour, finish, or level of upkeep.</p>}
+
+      {own.length > 8 && (
+        <>
+          <AdSlot id={`hub-${axisId}-${valueSlug}`} />
+          <div class="grid">
+            {own.slice(8).map((c) => (
+              <IdeaCard item={{ ...c.gallery[0], id: `hub-${axisId}-${c.slug}`, title: c.h1 }} href={c.href} />
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+
+    {own.length < 4 && (
+      <section class="section">
+        <h2>Related nail collections</h2>
+        <div class="grid">
+          {related.map((c) => <IdeaCard item={{ ...c.gallery[0], id: `related-${axisId}-${c.slug}`, title: c.h1 }} href={c.href} />)}
+        </div>
+      </section>
+    )}
+
+    <section class="section">
+      <h2>Browse other {axis.label.toLowerCase()} options</h2>
+      <div class="linkrow">
+        {siblings.map((s) => <a href={hubHref(axisId, s.slug)}>{s.label} nails</a>)}
+      </div>
+    </section>
+
+    <section class="section two-col">
+      <div>
+        <h2>About {label.toLowerCase()} nails</h2>
+        <p>{value.blurb}</p>
+        <p>{guidance}</p>
+        <p>{care}</p>
+      </div>
+      <div>
+        <h2>{label} nail FAQs</h2>
+        <FaqBlock items={faq} />
+      </div>
+    </section>
+  </div>
+</BaseLayout>

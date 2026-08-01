@@ -1,0 +1,181 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AxisTile from '../components/AxisTile.astro';
+import IdeaCard from '../components/IdeaCard.astro';
+import AdSlot from '../components/AdSlot.astro';
+import FaqBlock from '../components/FaqBlock.astro';
+import { AXES, AXIS_BY_ID, hubHref } from '../data/taxonomy.js';
+import { allCombos, featuredCombos } from '../lib/combos.js';
+
+const combos = allCombos();
+const featured = featuredCombos(16);
+
+// Чипы над сеткой: настоящие ссылки на хабы, а не клиентские переключатели.
+const chips = [
+  { label: 'All Ideas', href: '/ideas/', current: true },
+  { label: 'Short Nails', href: hubHref('length', 'short') },
+  { label: 'French Tip', href: hubHref('technique', 'french') },
+  { label: 'Summer Nails', href: hubHref('season', 'summer') },
+  { label: 'Almond Nails', href: hubHref('shape', 'almond') },
+  { label: 'Chrome Nails', href: hubHref('technique', 'chrome') },
+];
+
+const browse = AXES.map((a) => ({
+  label: a.id === 'length' ? 'Short Nails' : a.navLabel,
+  href: a.navHref ?? `/${a.slug}/`,
+  dir: `axes/${a.id}`,
+}));
+
+const occasions = AXIS_BY_ID.occasion.values.map((v) => ({
+  label: v.label,
+  href: hubHref('occasion', v.slug),
+  dir: `axes/occasion-${v.slug}`,
+}));
+
+// Текстовый ряд популярных комбинаций: дешёвый по весу, сильный по перелинковке.
+const popular = combos.slice(0, 8).map((c) => ({ label: c.nameNails, href: c.href }));
+
+const faq = [
+  {
+    q: 'Which nail designs look best on short nails?',
+    a: 'Short nails look great with simple designs like French tips, nude shades, soft pastels, and subtle chrome or glitter accents to elongate the look.',
+  },
+  {
+    q: 'What nail shape is easiest to maintain?',
+    a: 'Short square and round shapes are the most durable on natural nails: there is less free edge to catch and chip.',
+  },
+  { q: 'How long do gel nail designs last?', a: 'Gel holds two to three weeks before the regrowth line becomes visible. Infills extend that by another two to three weeks.' },
+  { q: 'Which nail colours are trending?', a: 'Milky pinks, cherry reds, chocolate browns and pearl chrome finishes dominate right now, with micro French tips across all of them.' },
+  { q: 'How can I save ideas for my nail artist?', a: 'Tap the heart on any idea to add it to your saved list, then use “Copy for salon” to copy a plain-language description your artist can work from.' },
+];
+
+const itemListLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: featured.map((c, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    url: new URL(c.href, Astro.site ?? 'https://naildesignsco.com').href,
+    name: c.h1,
+  })),
+};
+---
+<BaseLayout
+  title="Nail Design Ideas: Short, French Tip, Almond, Chrome & Seasonal Looks"
+  description="Browse nail design ideas by length, shape, colour, season and technique. Save the looks you like and copy a description for your nail artist."
+  jsonLd={[itemListLd]}
+>
+  <div class="wrap">
+    <section class="section" style="margin-top:26px">
+      <h1>Nail Design Ideas</h1>
+      <p class="lede">Explore fresh nail ideas by length, shape, colour, season, and technique.</p>
+    </section>
+
+    <section class="section">
+      <h2>Browse Nail Ideas</h2>
+      <div class="grid grid--axes">
+        {browse.map((b) => <AxisTile label={b.label} href={b.href} dir={b.dir} ratio="5 / 4" />)}
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Trending Nail Ideas</h2>
+      <div class="chips" role="navigation" aria-label="Idea categories">
+        {chips.map((c) => (
+          <a class="chip" href={c.href} aria-current={c.current ? 'page' : undefined}>{c.label}</a>
+        ))}
+      </div>
+
+      <div class="grid" style="margin-top:14px">
+        {featured.slice(0, 8).map((c, i) => (
+          <IdeaCard
+            item={{ id: `home-${c.slug}`, title: c.h1, spec: c.gallery[0].spec, src: c.gallery[0].src, alt: c.gallery[0].alt, tone: c.gallery[0].tone, slot: 1 }}
+            href={c.href}
+            eager={i === 0}
+          />
+        ))}
+      </div>
+
+      <AdSlot id="home-mid" />
+
+      <div class="grid">
+        {featured.slice(8, 16).map((c) => (
+          <IdeaCard
+            item={{ id: `home-${c.slug}`, title: c.h1, spec: c.gallery[0].spec, src: c.gallery[0].src, alt: c.gallery[0].alt, tone: c.gallery[0].tone, slot: 1 }}
+            href={c.href}
+          />
+        ))}
+      </div>
+
+      <p style="margin-top:16px">
+        <a class="btn btn--plain" href="/ideas/">View all nail ideas</a>
+      </p>
+    </section>
+
+    <section class="section">
+      <h2>Popular Combinations</h2>
+      <div class="linkrow">
+        {popular.map((p) => <a href={p.href}>{p.label}</a>)}
+      </div>
+    </section>
+
+    <section class="section band band--cta">
+      <div style="max-width:34ch">
+        <h2>Which nail shape suits you?</h2>
+        <p class="small" style="margin-top:6px">Answer a few quick questions to find the most flattering shape for your hands.</p>
+        <a class="btn btn--solid" href="/tools/nail-shape-quiz/">Find My Shape</a>
+      </div>
+      <div class="shape-svgs">
+        {['Round', 'Square', 'Almond', 'Oval'].map((s) => (
+          <figure>
+            <svg width="46" height="62" viewBox="0 0 46 62" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+              <path d="M9 58V20c0-9 6-16 14-16s14 7 14 16v38z" />
+              <path d="M9 20c0-9 6-16 14-16s14 7 14 16" stroke-dasharray="3 3" />
+            </svg>
+            <figcaption>{s}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Nails for Every Occasion</h2>
+      <div class="grid grid--axes">
+        {occasions.map((o) => <AxisTile label={o.label} href={o.href} dir={o.dir} ratio="3 / 2" />)}
+      </div>
+    </section>
+
+    <section class="section two-col">
+      <div>
+        <h2>Find Nail Designs for Every Style</h2>
+        <p>
+          Explore nail ideas by length, shape, colour, season, and technique. Start with short nails,
+          almond and square shapes, French tips, chrome finishes, or seasonal colours to find a look
+          that fits your style.
+        </p>
+        <p>
+          Each collection includes practical inspiration you can save or copy for your nail artist,
+          plus related combinations to help you discover your next manicure.
+        </p>
+        <div class="linkrow">
+          <a href={hubHref('length', 'short')}>Short Nail Ideas</a>
+          <a href={hubHref('technique', 'french')}>French Tip Nails</a>
+          <a href={hubHref('shape', 'almond')}>Almond Nails</a>
+          <a href={hubHref('season', 'summer')}>Seasonal Nail Designs</a>
+        </div>
+      </div>
+      <div>
+        <h2>Nail Design FAQs</h2>
+        <FaqBlock items={faq} />
+      </div>
+    </section>
+
+    <section class="section band band--cta">
+      <div>
+        <h2 style="font-size:22px">Keep your favourites together</h2>
+        <p class="small" style="margin:4px 0 0">Save looks you love and find them anytime.</p>
+      </div>
+      <a class="btn btn--solid" href="/saved/">View Saved Ideas</a>
+    </section>
+  </div>
+</BaseLayout>

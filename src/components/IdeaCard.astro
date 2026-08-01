@@ -1,0 +1,44 @@
+---
+import Icon from './Icon.astro';
+import CardMedia from './CardMedia.astro';
+/**
+ * Карточка идеи. Пропорция всегда 3:4 (--card-ratio): место резервируется
+ * через aspect-ratio, поэтому подгрузка картинки не двигает layout.
+ * Если файла ещё нет, рисуется плейсхолдер с номером слота и нужным тоном кожи.
+ */
+const {
+  item,          // { id, title, spec, src, alt, tone, slot }
+  href,          // куда ведёт карточка; если не задан: открывается лайтбокс
+  eager = false, // true только для первой картинки первого экрана
+  compact = false,
+} = Astro.props;
+---
+<article class="card" data-idea-id={item.id} data-spec={item.spec} data-title={item.title}>
+  <button class="icon-btn card__save" type="button" data-save={item.id}
+          aria-pressed="false" aria-label={`Save ${item.title}`}>
+    <Icon name="heart" />
+  </button>
+
+  {href ? (
+    <a class="card__media" href={href}><CardMedia item={item} eager={eager} /></a>
+  ) : (
+    <button class="card__media" type="button" data-lightbox={item.id} aria-label={`Open ${item.title}`}>
+      <CardMedia item={item} eager={eager} />
+    </button>
+  )}
+
+  <div class="card__body">
+    <div>
+      {href
+        ? <a class="card__title" href={href}>{item.title}</a>
+        : <span class="card__title">{item.title}</span>}
+      {!compact && <div class="card__sub">Copy for salon</div>}
+    </div>
+    {!compact && (
+      <button class="icon-btn card__copy" type="button" data-copy={item.spec}
+              aria-label={`Copy salon description for ${item.title}`}>
+        <Icon name="copy" size={14} />
+      </button>
+    )}
+  </div>
+</article>

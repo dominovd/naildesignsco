@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+---
+<BaseLayout
+  title="Search Nail Designs"
+  description="Search every nail design collection on the site by length, shape, colour, season, technique or occasion."
+  noindex={true}
+>
+  <div class="wrap">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Search', href: '/search/' }]} />
+
+    <header class="section" style="margin-top:0">
+      <h1>Search nail ideas</h1>
+      <p class="lede">Type a shape, colour, season or technique: or any combination of them.</p>
+    </header>
+
+    <form class="search-box" id="search-form" role="search">
+      <input type="search" id="q" name="q" placeholder="short french tip, almond, summer pink…"
+             aria-label="Search nail ideas" autocomplete="off" />
+      <button class="btn btn--solid" type="submit">Search</button>
+    </form>
+
+    <p class="small muted" id="status" style="margin-top:12px"></p>
+    <ul class="results" id="results"></ul>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const input = document.getElementById('q');
+      const list = document.getElementById('results');
+      const status = document.getElementById('status');
+      let index = null;
+
+      const load = async () => {
+        if (index) return index;
+        status.textContent = 'Loading…';
+        index = await (await fetch('/search-index.json')).json();
+        status.textContent = '';
+        return index;
+      };
+
+      const score = (item, terms) => {
+        const hay = (item.t + ' ' + item.k + ' ' + item.tags.join(' ')).toLowerCase();
+        let s = 0;
+        for (const t of terms) {
+          if (!hay.includes(t)) return 0;
+          s += hay.startsWith(t) ? 3 : 1;
+        }
+        return s + Math.min(item.v / 10000, 3);
+      };
+
+      const render = (items, q) => {
+        list.innerHTML = '';
+        if (!q) { status.textContent = ''; return; }
+        if (!items.length) {
+          status.textContent = 'Nothing matched. Try a single word: a colour, a shape, or a season.';
+          return;
+        }
+        status.textContent = items.length + ' result' + (items.length === 1 ? '' : 's');
+        for (const it of items) {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = it.u;
+          a.innerHTML = '<span>' + it.t + '</span><span class="k"> · ' + it.type + '</span>';
+          li.appendChild(a);
+          list.appendChild(li);
+        }
+      };
+
+      const run = async () => {
+        const q = input.value.trim().toLowerCase();
+        if (!q) { render([], ''); return; }
+        const data = await load();
+        const terms = q.split(/\s+/);
+        const hits = data
+          .map((i) => ({ i, s: score(i, terms) }))
+          .filter((x) => x.s > 0)
+          .sort((a, b) => b.s - a.s)
+          .slice(0, 30)
+          .map((x) => x.i);
+        render(hits, q);
+      };
+
+      document.getElementById('search-form').addEventListener('submit', (e) => { e.preventDefault(); run(); });
+      let t;
+      input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 160); });
+
+      const initial = new URLSearchParams(location.search).get('q');
+      if (initial) { input.value = initial; run(); }
+      input.focus();
+    })();
+  </script>
+</BaseLayout>

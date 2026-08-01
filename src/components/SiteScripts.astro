@@ -1,0 +1,126 @@
+---
+/**
+ * Один инлайновый скрипт на весь сайт: сохранение в подборку, копирование
+ * описания для мастера, лайтбокс. Без зависимостей: вес важнее удобства.
+ */
+---
+<dialog class="lightbox" id="lightbox">
+  <div class="lightbox__inner">
+    <div class="lightbox__media" id="lb-media"></div>
+    <div class="lightbox__body">
+      <strong class="card__title" id="lb-title"></strong>
+      <span class="small muted" id="lb-spec"></span>
+      <div class="lightbox__actions">
+        <button class="btn" type="button" id="lb-save">Save</button>
+        <button class="btn btn--plain" type="button" id="lb-copy">Copy for salon</button>
+        <button class="btn btn--plain" type="button" id="lb-close">Close</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script is:inline>
+(() => {
+  const KEY = 'nd.saved.v1';
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  const write = (v) => localStorage.setItem(KEY, JSON.stringify(v));
+
+  const cardOf = (id) => document.querySelector('[data-idea-id="' + CSS.escape(id) + '"]');
+
+  function paint() {
+    const saved = read();
+    document.querySelectorAll('[data-save]').forEach((b) => {
+      b.setAttribute('aria-pressed', saved[b.dataset.save] ? 'true' : 'false');
+    });
+    const n = Object.keys(saved).length;
+    document.querySelectorAll('[data-saved-count]').forEach((el) => {
+      el.textContent = n ? String(n) : '';
+    });
+  }
+
+  function toggleSave(id) {
+    const saved = read();
+    if (saved[id]) delete saved[id];
+    else {
+      const card = cardOf(id);
+      saved[id] = {
+        id,
+        title: card?.dataset.title || id,
+        spec: card?.dataset.spec || '',
+        href: card?.querySelector('a.card__media,a.card__title')?.getAttribute('href') || location.pathname,
+        src: card?.querySelector('img')?.getAttribute('src') || '',
+        at: Date.now(),
+      };
+    }
+    write(saved);
+    paint();
+  }
+
+  async function copySpec(text, btn) {
+    try { await navigator.clipboard.writeText(text); }
+    catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove();
+    }
+    if (btn) {
+      btn.dataset.copied = '1';
+      setTimeout(() => delete btn.dataset.copied, 1400);
+    }
+  }
+
+  const dlg = document.getElementById('lightbox');
+  let current = null;
+
+  function openLightbox(id) {
+    const card = cardOf(id);
+    if (!card || !dlg) return;
+    current = id;
+    const img = card.querySelector('img');
+    const media = document.getElementById('lb-media');
+    media.innerHTML = img
+      ? '<img src="' + img.getAttribute('src') + '" alt="' + (img.getAttribute('alt') || '') + '">'
+      : '<span class="ph"><b>3:4</b><span>image pending</span></span>';
+    document.getElementById('lb-title').textContent = card.dataset.title || '';
+    document.getElementById('lb-spec').textContent = card.dataset.spec || '';
+    document.getElementById('lb-save').textContent = read()[id] ? 'Saved' : 'Save';
+    dlg.showModal();
+  }
+
+  document.addEventListener('click', (e) => {
+    const save = e.target.closest('[data-save]');
+    if (save) { e.preventDefault(); toggleSave(save.dataset.save); return; }
+
+    const copy = e.target.closest('[data-copy]');
+    if (copy) { e.preventDefault(); copySpec(copy.dataset.copy, copy); return; }
+
+    const lb = e.target.closest('[data-lightbox]');
+    if (lb) { e.preventDefault(); openLightbox(lb.dataset.lightbox); return; }
+
+    const remove = e.target.closest('[data-remove]');
+    if (remove) { e.preventDefault(); toggleSave(remove.dataset.remove); remove.closest('[data-saved-row]')?.remove(); return; }
+  });
+
+  document.getElementById('lb-close')?.addEventListener('click', () => dlg.close());
+  document.getElementById('lb-save')?.addEventListener('click', () => {
+    if (!current) return;
+    toggleSave(current);
+    document.getElementById('lb-save').textContent = read()[current] ? 'Saved' : 'Save';
+  });
+  document.getElementById('lb-copy')?.addEventListener('click', (e) => {
+    copySpec(document.getElementById('lb-spec').textContent || '', e.currentTarget);
+  });
+  dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+
+  // Закрывать выпадающие фильтры по клику вне их.
+  document.addEventListener('click', (e) => {
+    document.querySelectorAll('details.filter[open]').forEach((d) => {
+      if (!d.contains(e.target)) d.removeAttribute('open');
+    });
+  });
+
+  paint();
+  document.addEventListener('astro:page-load', paint);
+  window.ndSaved = { read, toggleSave, paint };
+})();
+</script>

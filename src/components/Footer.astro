@@ -1,0 +1,52 @@
+---
+import { AXES } from '../data/taxonomy.js';
+import Brand from './Brand.astro';
+const year = new Date().getFullYear();
+const explore = AXES.map((a) => ({ label: a.navLabel, href: a.navHref ?? `/${a.slug}/` }));
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <Brand />
+        <p class="small muted" style="margin-top:8px;max-width:30ch">
+          Fresh ideas, curated for your shape, style, and season.
+        </p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul>
+          {explore.map((e) => <li><a href={e.href}>{e.label}</a></li>)}
+          <li><a href="/ideas/">All Nail Ideas</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Tools</h4>
+        <ul>
+          <li><a href="/tools/nail-shape-quiz/">Nail Shape Quiz</a></li>
+          <li><a href="/tools/color-matcher/">Colour Matcher</a></li>
+          <li><a href="/search/">Search</a></li>
+          <li><a href="/saved/">Saved Ideas</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>About</h4>
+        <ul>
+          <li><a href="/about/">Our Story</a></li>
+          <li><a href="/about/#how-it-works">How It Works</a></li>
+          <li><a href="/privacy/">Privacy Policy</a></li>
+          <li><a href="/terms/">Terms of Use</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Stay Inspired</h4>
+        <p class="small muted">Get new ideas and nail tips straight to your inbox.</p>
+        <form class="subscribe" action="/subscribe/" method="post">
+          <input type="email" name="email" placeholder="Email address" aria-label="Email address" required />
+          <button class="btn btn--solid" type="submit" aria-label="Subscribe">→</button>
+        </form>
+      </div>
+    </div>
+    <p class="copyright">© {year} Nail Designs. All rights reserved.</p>
+  </div>
+</footer>

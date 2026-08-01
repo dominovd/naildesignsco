@@ -1,0 +1,12 @@
+---
+const { class: className = '' } = Astro.props;
+---
+<a class:list={['brand', className]} href="/" aria-label="Nail Designs home">
+  <svg class="brand__mark" width="25" height="25" viewBox="0 0 28 28" aria-hidden="true">
+    <rect x="1" y="1" width="26" height="26" rx="8" fill="var(--accent)" />
+    <path d="M9.25 22V11.2C9.25 6.95 11.3 4.5 14 4.5s4.75 2.45 4.75 6.7V22z" fill="var(--bg)" />
+    <path d="M10.8 11.3c.35-3.18 1.53-4.75 3.2-4.75s2.85 1.57 3.2 4.75c-1.84-1.1-4.56-1.1-6.4 0z" fill="var(--accent-soft)" />
+    <path d="M11.25 19.9h5.5" stroke="var(--accent)" stroke-width="1" stroke-linecap="round" opacity=".35" />
+  </svg>
+  <span>Nail Designs</span>
+</a>

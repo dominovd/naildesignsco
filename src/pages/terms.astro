@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+---
+<BaseLayout title="Terms of Use | Nail Designs" description="Terms covering the information, images, tools, and external links provided by Nail Designs.">
+  <div class="wrap">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Terms', href: '/terms/' }]} />
+    <header class="section" style="margin-top:0">
+      <h1>Terms of Use</h1>
+      <p class="lede">These terms cover the editorial content, interactive tools, saved ideas, and external links available on Nail Designs.</p>
+      <p class="small muted">Last updated: 1 August 2026</p>
+    </header>
+    <section class="section" style="max-width:70ch">
+      <h2>General information</h2>
+      <p>Content on this site is provided for inspiration and general information. Wear times, salon prices, difficulty ratings, and product suggestions are typical estimates. Results vary with nail condition, products, technique, location, and aftercare.</p>
+
+      <h2>Health and professional care</h2>
+      <p>Nail services can involve allergens, irritation, infection risk, and damage from incorrect removal. Stop using a product if irritation occurs. If you have pain, swelling, a nail disorder, a skin condition, or a known allergy, seek advice from an appropriately qualified professional instead of relying on a tutorial.</p>
+
+      <h2>At-home instructions</h2>
+      <p>Step-by-step sections describe common cosmetic methods, but they cannot account for every product or personal condition. Follow the safety and curing instructions supplied by the manufacturer. Extensions, hard gel, damaged nails, and persistent reactions are best handled by a trained nail professional.</p>
+
+      <h2>Images and editorial content</h2>
+      <p>Unless a page states otherwise, the original images, text, organisation, and design of Nail Designs may not be copied, republished, scraped for redistribution, or sold without permission. You may save a personal reference or copy a salon description for your own appointment.</p>
+
+      <h2>Interactive features</h2>
+      <p>The save, search, quiz, colour-matching, and copy tools are provided as conveniences. Quiz and matcher results are suggestions, not professional assessments. Saved data can be lost if browser storage is cleared or unavailable.</p>
+
+      <h2>External and affiliate links</h2>
+      <p>Some links may lead to third-party products or services, and some may be affiliate links. A commission may be earned from a qualifying purchase without changing the price you pay. Nail Designs does not control third-party availability, claims, delivery, returns, or privacy practices.</p>
+
+      <h2>Availability and changes</h2>
+      <p>Pages, features, and collections may be updated, moved, or removed as the catalogue develops. These terms may also change when new services are added. Continued use of the site after an update means the revised terms apply from the published update date.</p>
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,95 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import AxisTile from '../../components/AxisTile.astro';
+import { AXES, AXIS_BY_ID, hubHref } from '../../data/taxonomy.js';
+
+/** Индекс оси: /shape/, /color/, /season/, /technique/, /occasion/. */
+export function getStaticPaths() {
+  return AXES.filter((a) => !a.navHref).map((a) => ({
+    params: { axis: a.slug },
+    props: { axisId: a.id },
+  }));
+}
+
+const { axisId } = Astro.props;
+const axis = AXIS_BY_ID[axisId];
+const guides = {
+  shape: {
+    title: 'Choose a shape that fits your natural nail',
+    paragraphs: [
+      'Start with the width of the nail bed and the amount of free edge you can maintain. Square and oval shapes preserve more of the natural sidewall, making them practical for short nails. Almond, coffin, and stiletto shapes need progressively more length to create a clear taper without weakening the stress points.',
+      'Daily use matters as much as appearance. Typing, cleaning, lifting, and opening packaging put pressure on corners and long tips. If your hands take frequent contact, choose a shorter outline and soften sharp corners. Save longer tapered shapes for extensions or for routines where the nails can be protected.',
+    ],
+  },
+  color: {
+    title: 'Choose colour by undertone, contrast, and upkeep',
+    paragraphs: [
+      'A nail colour does not have to match the skin, but its undertone changes how it reads. Blue-reds, cool pinks, and lilacs sit clearly against warm skin, while coral, olive, and warm nude shades create a softer transition. Neutral undertones can usually move between both groups.',
+      'Opacity also affects maintenance. Sheer pink, nude, and milky white soften the regrowth line and are forgiving between appointments. Black, red, and other opaque shades give stronger contrast, but chips and cuticle growth appear sooner. Compare a swatch in daylight before choosing a full set.',
+    ],
+  },
+  season: {
+    title: 'Use the season as a palette, not a rule',
+    paragraphs: [
+      'Seasonal collections are a practical way to narrow hundreds of colours. Spring usually brings sheer washes and florals; summer carries coral, white, aqua, and bright pink; fall shifts toward burgundy, brown, and olive; winter favours deep reds, dark colour, glitter, and reflective chrome.',
+      'You do not need detailed art on every nail to make a look seasonal. One accent, a French tip in the right colour, or a change from glossy to chrome can carry the theme with less appointment time and easier removal. Choose a base colour you would still wear after the event or weather changes.',
+    ],
+  },
+  technique: {
+    title: 'Pick the finish before choosing the decoration',
+    paragraphs: [
+      'Technique determines wear, removal, and the tools needed. Regular polish is easy to change at home. Gel gives a harder shine and longer wear but needs correct curing and soak-off. Acrylic adds structure and length, while chrome, cat-eye, ombre, glitter, and matte finishes change the surface or light effect.',
+      'Ask how the product will be removed before the appointment starts. Peeling cured gel or acrylic can lift layers from the natural nail. If you want frequent colour changes, keep the structure simple and vary the top layer. If durability matters more, choose a system your salon can maintain with infills.',
+    ],
+  },
+  occasion: {
+    title: 'Plan the appointment around the event',
+    paragraphs: [
+      'For weddings and formal events, book close enough that the finish is fresh but leave time for a repair. Two to five days before the event works for most gel manicures. Holiday designs should be published and chosen earlier because salon schedules fill quickly in the weeks before Christmas, Halloween, and New Year.',
+      'A useful occasion design works beyond one day. Sheer bases, micro French tips, and one removable accent transition easily back to work or daily wear. If the design uses extensions, hard gel, or dense decoration, arrange the removal or infill when you book the original service.',
+    ],
+  },
+};
+const guide = guides[axisId];
+---
+<BaseLayout
+  title={`Nail Designs by ${axis.label}: All ${axis.navLabel}`}
+  description={axis.intro}
+>
+  <div class="wrap">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: axis.navLabel, href: `/${axis.slug}/` }]} />
+
+    <header class="section" style="margin-top:0">
+      <h1>Nail Designs by {axis.label}</h1>
+      <p class="lede">{axis.intro}</p>
+    </header>
+
+    <section class="section">
+      <div class="grid grid--axes">
+        {axis.values.map((v) => (
+          <AxisTile label={v.label} href={hubHref(axisId, v.slug)} dir={`axes/${axisId}-${v.slug}`} ratio="5 / 4" />
+        ))}
+      </div>
+    </section>
+
+    <section class="section" style="max-width:82ch">
+      <h2>{guide.title}</h2>
+      {guide.paragraphs.map((p) => <p>{p}</p>)}
+    </section>
+
+    <section class="section">
+      <h2>What each one means</h2>
+      <dl>
+        {axis.values.map((v) => (
+          <>
+            <dt style="font-weight:600;margin-top:12px">
+              <a href={hubHref(axisId, v.slug)}>{v.label}</a>
+            </dt>
+            <dd style="margin:2px 0 0;color:var(--ink-2)">{v.blurb}</dd>
+          </>
+        ))}
+      </dl>
+    </section>
+  </div>
+</BaseLayout>

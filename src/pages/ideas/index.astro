@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import IdeaCard from '../../components/IdeaCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { allCombos } from '../../lib/combos.js';
+import { AXES, hubHref } from '../../data/taxonomy.js';
+
+const combos = allCombos().sort((a, b) => b.volume - a.volume);
+const chips = [
+  { label: 'All Ideas', href: '/ideas/', current: true },
+  ...AXES.flatMap((a) => a.values.slice(0, 2).map((v) => ({ label: `${v.label}`, href: hubHref(a.id, v.slug) }))),
+];
+---
+<BaseLayout
+  title="All Nail Design Ideas | Full Catalogue"
+  description="Every nail design collection on the site, ordered by how often people search for it. Filter by length, shape, colour, season, technique or occasion."
+>
+  <div class="wrap">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'All Ideas', href: '/ideas/' }]} />
+
+    <header class="section" style="margin-top:0">
+      <h1>All Nail Design Ideas</h1>
+      <p class="lede">
+        Browse every published collection in one place, from short French tips and natural gel nails
+        to seasonal colours, chrome finishes, and occasion looks. Collections are ordered by demand,
+        while the links below let you narrow the catalogue by the detail that matters to you.
+      </p>
+    </header>
+
+    <div class="chips">
+      {chips.map((c) => <a class="chip" href={c.href} aria-current={c.current ? 'page' : undefined}>{c.label}</a>)}
+    </div>
+
+    <section class="section">
+      <div class="grid">
+        {combos.slice(0, 8).map((c, i) => (
+          <IdeaCard item={{ ...c.gallery[0], id: `all-${c.slug}`, title: c.h1 }} href={c.href} eager={i === 0} />
+        ))}
+      </div>
+
+      {combos.length > 8 && <AdSlot id="ideas-mid" />}
+
+      <div class="grid">
+        {combos.slice(8).map((c) => (
+          <IdeaCard item={{ ...c.gallery[0], id: `all-${c.slug}`, title: c.h1 }} href={c.href} />
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>
