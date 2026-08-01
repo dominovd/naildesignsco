@@ -98,7 +98,7 @@ export const COMBOS = [
     meta: { bestFor: 'Any length', lasts: '2–3 weeks', difficulty: 'Easy to medium' },
     glance: { wear: '2–3 weeks', bestShape: 'Square, almond', salonTime: '45–60 minutes', price: '$45 – $75' },
     variants: [
-      { title: 'Classic Summer French Tips', spec: 'short square, crisp white French tip, sheer nude base' },
+      { title: 'Colourful Mix and Match Summer French Tips', spec: 'two hands, short squoval nails, coral turquoise cobalt and yellow French details' },
       { title: 'Pink Summer French Tips', spec: 'short round, soft pink French tip, glossy finish' },
       { title: 'Blue Summer French Tips', spec: 'short square, cobalt blue French tip, glossy finish' },
       { title: 'Lilac Summer French Tips', spec: 'short round, lilac French tip, glossy finish' },
@@ -153,7 +153,7 @@ export const COMBOS = [
     meta: { bestFor: 'Any length', lasts: '2–3 weeks', difficulty: 'Medium' },
     glance: { wear: '2–3 weeks', bestShape: 'Square, almond, oval', salonTime: '45–60 minutes', price: '$40 – $70' },
     variants: [
-      { title: 'Classic White French Tips', spec: 'short square, sheer pink base, white tip' },
+      { title: 'White French Mix and Match Nails', spec: 'two hands, short square and oval nails, classic double pearl floral and gold-accent French tips' },
       { title: 'White French Tips on Deep Skin', spec: 'short square, crisp white tip, deep skin tone' },
       { title: 'Short Square White French Nails', spec: 'short square, opaque white smile line' },
       { title: 'Double White French Tips', spec: 'squoval, two fine parallel white tip lines' },
@@ -189,6 +189,7 @@ export const COMBOS = [
       { title: 'Black French Almond Nails', spec: 'long almond, black V-shaped French tip' },
       { title: 'Black Diamond Cat Eye Almond Nails', spec: 'short almond, black magnetic gel with silver beam' },
       { title: 'Black Cherry Ombre Almond Nails', spec: 'long almond, burgundy fading into black tips' },
+      { title: 'Graphic Black Almond Mix and Match Nails', spec: 'two hands, medium almond, glossy black with mod flowers, tortoiseshell, cobalt curves and gold accents' },
     ],
   },
   {
@@ -213,6 +214,7 @@ export const COMBOS = [
       { title: 'Pink French Summer Nails', spec: 'short round, soft pink French tips' },
       { title: 'Rose Cat Eye Summer Nails', spec: 'medium almond, rose magnetic velvet finish' },
       { title: 'Glazed Rose Summer Nails', spec: 'medium almond, rosy nude with opalescent chrome' },
+      { title: 'Colourful Summer Pink Mix and Match Nails', spec: 'two hands, short squoval, watermelon pink, coral and raspberry with daisies, aura and checker accents' },
     ],
   },
   {
@@ -228,7 +230,7 @@ export const COMBOS = [
     meta: { bestFor: 'Short nails', lasts: '3 weeks', difficulty: 'Salon or kit' },
     glance: { wear: '3 weeks', bestShape: 'Square, round', salonTime: '45–60 minutes', price: '$40 – $65' },
     variants: [
-      { title: 'Nude Short Gel Nails', spec: 'very short square, creamy nude gel' },
+      { title: 'Jewel Tone Short Gel Nails', spec: 'two hands, short square and squoval nails, burgundy cobalt forest green and gold mix-and-match gel' },
       { title: 'Red Short Gel Nails', spec: 'short square, tomato red glossy gel' },
       { title: 'Line Art Short Gel Nails', spec: 'short square, milky pink gel with black line art' },
       { title: 'Blue Short Gel Nails', spec: 'short square, blue and lilac colour blocks' },
@@ -285,6 +287,7 @@ export const COMBOS = [
       { title: 'Red Almond French Tips', spec: 'medium almond, thin cherry red French tips' },
       { title: 'Glazed Almond French Tips', spec: 'short almond, white tips with pearl chrome glaze' },
       { title: 'Silver Cat Eye Almond French Tips', spec: 'long almond, magnetic silver French tips on smoky nude' },
+      { title: 'Colourful Mix and Match Almond French Tips', spec: 'two hands, medium almond, cobalt, tangerine, mint, raspberry and lilac French details' },
     ],
   },
   {
@@ -309,6 +312,7 @@ export const COMBOS = [
       { title: 'Chrome French Tip Nails', spec: 'short square, silver mirror French tips' },
       { title: 'Milky Glazed Chrome Nails', spec: 'medium oval, milky pink pearl glaze' },
       { title: 'Rose Glazed Chrome Nails', spec: 'medium almond, rosy nude opalescent chrome' },
+      { title: 'Prism Chrome Mix and Match Nails', spec: 'two hands, medium almond, silver, lilac, aqua and pale gold mirror chrome with fine metallic waves' },
     ],
   },
   {
@@ -360,6 +364,7 @@ export const COMBOS = [
       { title: 'Green Ombre Nails', spec: 'medium almond, sage to forest green gradient' },
       { title: 'Pink Purple Ombre Nails', spec: 'short squoval, hot pink to violet fade' },
       { title: 'Icy Lilac Cat Eye Ombre Nails', spec: 'long coffin, lilac to violet magnetic gradient' },
+      { title: 'Sunset to Twilight Ombre Nails', spec: 'two hands, oval and almond, peach, coral, fuchsia, violet, cobalt and turquoise seamless gradients' },
     ],
   },
   {
@@ -406,6 +411,7 @@ export const COMBOS = [
       { title: 'Red and Gold Christmas Nails', spec: 'ruby red with fine gold half moon accents' },
       { title: 'Emerald Cat Eye Christmas Nails', spec: 'almond, deep emerald magnetic velvet glow' },
       { title: 'Cherry Red Christmas Nails', spec: 'long glossy cherry red seasonal manicure' },
+      { title: 'Heritage Christmas Mix and Match Nails', spec: 'two hands, short oval, cranberry, pine, cream and antique gold with tartan, stars and fine stripes' },
     ],
     meta: { bestFor: 'Any length', lasts: '3 weeks', difficulty: 'Easy to medium' },
     glance: { wear: '3 weeks', bestShape: 'Square, almond', salonTime: '60–90 minutes', price: '$50 – $90' },
