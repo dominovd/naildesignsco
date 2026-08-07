@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "check:links": "node scripts/check-links.mjs"
+    "check:links": "node scripts/check-links.mjs",
+    "brief": "node scripts/image-brief.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

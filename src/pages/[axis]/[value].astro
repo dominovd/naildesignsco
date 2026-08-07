@@ -5,7 +5,7 @@ import IdeaCard from '../../components/IdeaCard.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import FaqBlock from '../../components/FaqBlock.astro';
 import { AXES, AXIS_BY_ID, hubHref } from '../../data/taxonomy.js';
-import { allCombos, combosForAxis } from '../../lib/combos.js';
+import { allCombos, combosForAxis, byReadiness } from '../../lib/combos.js';
 
 /**
  * Хаб оси: /shape/almond/, /color/pink/, /length/short/ и т.д.
@@ -25,7 +25,11 @@ const axis = AXIS_BY_ID[axisId];
 const value = axis.values.find((v) => v.slug === valueSlug);
 
 const own = combosForAxis(axisId, valueSlug);
-const fallback = allCombos().filter((c) => !own.some((o) => o.slug === c.slug)).slice(0, 8);
+// Педикюр в подборку хаба рук не подмешиваем - у кластера свой шаблон кадра.
+const fallback = allCombos()
+  .filter((c) => !c.cluster && !own.some((o) => o.slug === c.slug))
+  .sort(byReadiness)
+  .slice(0, 8);
 const related = fallback.slice(0, 4);
 const noindex = own.length === 0;
 

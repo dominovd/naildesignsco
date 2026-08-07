@@ -45,11 +45,22 @@ const howToLd = {
   })),
 };
 
-const title = `${combo.h1} | ${combo.gallery.length} Ideas to Save`;
-const description = combo.answer.slice(0, 155);
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: combo.faq.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+
+const title = `${combo.h1} | Ideas, Colours & Salon Guide`;
+const description = combo.metaDescription;
 const preload = combo.gallery[0]?.src ?? undefined;
+const hasPublishedImage = combo.gallery.some((item) => item.src);
 ---
-<BaseLayout title={title} description={description} preloadImage={preload} jsonLd={[howToLd, ...imageLd]}>
+<BaseLayout title={title} description={description} preloadImage={preload} noindex={!hasPublishedImage} jsonLd={[howToLd, faqLd, ...imageLd]}>
   <div class="wrap">
     <Breadcrumbs crumbs={combo.crumbs} />
 
@@ -76,6 +87,11 @@ const preload = combo.gallery[0]?.src ?? undefined;
       <div class="grid">
         {combo.gallery.slice(8).map((g) => <IdeaCard item={g} />)}
       </div>
+    </section>
+
+    <section class="section">
+      <h2>{combo.guideTitle}</h2>
+      <p>{combo.guide}</p>
     </section>
 
     <section class="section">

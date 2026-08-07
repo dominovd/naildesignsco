@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { existsSync } from 'node:fs';
 import { AXES } from './src/data/taxonomy.js';
 import { COMBOS } from './src/data/combos.js';
 
@@ -11,6 +12,15 @@ const emptyHubPaths = new Set(
   ),
 );
 
+// A collection becomes indexable automatically when its cover is present.
+// This keeps placeholder-only pages out of XML until the visual search intent
+// is genuinely satisfied, while still allowing editors to preview every URL.
+const unreadyCollectionPaths = new Set(
+  COMBOS
+    .filter((combo) => !existsSync(new URL(`./public/images/ideas/${combo.slug}/01.webp`, import.meta.url)))
+    .map((combo) => `/ideas/${combo.slug}/`),
+);
+
 export default defineConfig({
   site: 'https://naildesignsco.com',
   trailingSlash: 'always',
@@ -19,7 +29,7 @@ export default defineConfig({
       // Utility routes and hubs without a dedicated collection stay out of the index.
       filter: (page) => {
         const path = new URL(page).pathname;
-        return !/\/(saved|search)\/$/.test(path) && !emptyHubPaths.has(path);
+        return !/\/(saved|search)\/$/.test(path) && !emptyHubPaths.has(path) && !unreadyCollectionPaths.has(path);
       },
     }),
   ],

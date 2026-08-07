@@ -6,9 +6,17 @@
  * src/lib/combos.js из tags (варианты галереи, перелинковка, спецификация для мастера).
  *
  * Обязательный минимум для новой страницы: slug, h1, keyword, volume, kd, tags, answer.
+ *
+ * Расширение каталога живёт в отдельных файлах, чтобы этот не разрастался:
+ * combos-wave-2.js (руки) и combos-toes.js (педикюр). Все массивы склеиваются
+ * в COMBOS ниже.
  */
 
-export const COMBOS = [
+import { COMBOS_WAVE_2 } from './combos-wave-2.js';
+import { COMBOS_TOES } from './combos-toes.js';
+import { SEO_COLLECTION_CONTENT } from './seo-collections.js';
+
+const STARTER = [
   // ── Волна 2: пересечения ────────────────────────────────────────────────
   {
     slug: 'short-french-tip-nails',
@@ -444,3 +452,8 @@ export const COMBOS = [
     ],
   },
 ];
+
+export const COMBOS = [...STARTER, ...COMBOS_WAVE_2, ...COMBOS_TOES].map((combo) => ({
+  ...combo,
+  ...(SEO_COLLECTION_CONTENT[combo.slug] ?? {}),
+}));

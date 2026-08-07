@@ -3,10 +3,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import IdeaCard from '../../components/IdeaCard.astro';
 import AdSlot from '../../components/AdSlot.astro';
-import { allCombos } from '../../lib/combos.js';
+import { allCombos, byReadiness } from '../../lib/combos.js';
 import { AXES, hubHref } from '../../data/taxonomy.js';
 
-const combos = allCombos().sort((a, b) => b.volume - a.volume);
+// Готовые коллекции первыми, дальше очередь публикации.
+const combos = allCombos().sort(byReadiness);
 const chips = [
   { label: 'All Ideas', href: '/ideas/', current: true },
   ...AXES.flatMap((a) => a.values.slice(0, 2).map((v) => ({ label: `${v.label}`, href: hubHref(a.id, v.slug) }))),

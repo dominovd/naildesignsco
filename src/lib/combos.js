@@ -38,9 +38,36 @@ function tagPhrase(tags) {
     .toLowerCase();
 }
 
-function buildVariants(combo) {
-  if (combo.variants?.length) return combo.variants.slice(0, GALLERY_SIZE);
-  const base = tagPhrase(combo.tags);
+export function buildVariants(combo) {
+  if (combo.variants?.length) {
+    const variants = combo.variants.slice(0, GALLERY_SIZE);
+    if (variants.length === GALLERY_SIZE) return variants;
+
+    // Early catalogue pages were launched with 8–9 bespoke concepts. Keep
+    // those concepts, then complete the same 12-card gallery standard used by
+    // newer collections. Labels already present in a title are skipped so the
+    // appended cards do not repeat an existing idea in slightly different words.
+    const noun = combo.h1.replace(/\s*Nail (Designs|Ideas)$/i, '');
+    const usedTitles = variants.map((variant) => variant.title.toLowerCase());
+    for (const [label, spec] of VARIANT_MATRIX) {
+      if (variants.length >= GALLERY_SIZE) break;
+      if (usedTitles.some((title) => title.includes(label.toLowerCase()))) continue;
+      variants.push({
+        title: `${label} ${noun} Nails`.replace(/\s+/g, ' '),
+        spec: [combo.specBase ?? tagPhrase(combo.tags), spec].filter(Boolean).join(', '),
+      });
+    }
+    return variants;
+  }
+  if (combo.variantNames?.length) {
+    return combo.variantNames.slice(0, GALLERY_SIZE).map((title) => ({
+      title,
+      spec: [combo.specBase, title.replace(/\s+nails?$/i, '').toLowerCase()].filter(Boolean).join(', '),
+    }));
+  }
+  // specBase нужен там, где теги не передают сам оттенок или мотив: страница
+  // «burgundy» размечена как color:red, и без него мастер получил бы «red».
+  const base = combo.specBase ?? tagPhrase(combo.tags);
   const noun = combo.h1.replace(/\s*Nail (Designs|Ideas)$/i, '');
   return VARIANT_MATRIX.slice(0, GALLERY_SIZE).map(([label, spec]) => ({
     title: `${label} ${noun} Nails`.replace(/\s+/g, ' '),
@@ -49,6 +76,12 @@ function buildVariants(combo) {
 }
 
 function buildCrumbs(combo) {
+  const parent = CLUSTER_PARENT[clusterOf(combo)];
+  if (parent) {
+    return combo.slug === parent.slug
+      ? [{ label: 'Home', href: '/' }, { label: 'All Ideas', href: '/ideas/' }, { label: parent.label, href: `/ideas/${parent.slug}/` }]
+      : [{ label: 'Home', href: '/' }, { label: parent.label, href: `/ideas/${parent.slug}/` }];
+  }
   const crumbs = [{ label: 'Home', href: '/' }];
   for (const axisId of CRUMB_ORDER) {
     const slug = combo.tags[axisId];
@@ -76,10 +109,11 @@ function buildFilters(combo, all) {
   for (const axis of AXES) {
     if (axis.id === 'occasion') continue;
     const current = combo.tags[axis.id];
+    const sameCluster = all.filter((c) => clusterOf(c) === clusterOf(combo));
     const options = axis.values
       .map((v) => {
         if (v.slug === current) return { label: v.label, href: hubHref(axis.id, v.slug), current: true };
-        const sibling = all.find(
+        const sibling = sameCluster.find(
           (c) => c.slug !== combo.slug && c.tags[axis.id] === v.slug && sharesAnotherAxis(c, combo, axis.id),
         );
         return { label: v.label, href: sibling ? `/ideas/${sibling.slug}/` : hubHref(axis.id, v.slug), current: false };
@@ -100,9 +134,45 @@ function sharesAnotherAxis(a, b, exceptAxis) {
   return Object.keys(b.tags).some((k) => k !== exceptAxis && a.tags[k] === b.tags[k]);
 }
 
+
+/**
+ * Кластер страницы. По умолчанию «руки»; педикюр помечен явно через cluster.
+ * Кластеры не перемешиваются: снимок стопы среди карточек с кистями ломает и
+ * ожидание пользователя, и единый визуальный стандарт галереи.
+ */
+const clusterOf = (c) => c.cluster ?? 'hands';
+
+/**
+ * Есть ли у страницы первое изображение.
+ *
+ * Каталог всегда обгоняет съёмку, поэтому на витринах - главная, хабы, полный
+ * каталог - страницы с обложкой идут первыми. Иначе публикация новой волны
+ * выбивает с главной готовые карточки и заменяет их плейсхолдерами.
+ * Порядок восстанавливается сам, как только файлы появляются в папке.
+ */
+const hasCover = (c) => Boolean(scanImageDir(`ideas/${c.slug}`)[0]);
+
+/** Сравнение для витрин: сначала с обложкой, потом featured, потом по объёму. */
+export const byReadiness = (a, b) =>
+  (hasCover(b) ? 1 : 0) - (hasCover(a) ? 1 : 0) ||
+  (b.featured ? 1 : 0) - (a.featured ? 1 : 0) ||
+  b.volume - a.volume;
+
+/**
+ * У кластера, отличного от рук, свой родитель в хлебных крошках: голова
+ * кластера, а не хаб оси. «Summer Toe Nail Designs» логичнее вести к
+ * «Toe Nail Designs», чем к /season/summer/, где лежат кисти.
+ */
+const CLUSTER_PARENT = {
+  toes: { slug: 'toe-nail-designs', label: 'Toe Nails' },
+};
+
 /** Насколько две комбинации «соседние»: совпадение по тегам. */
 function meshScore(a, b) {
-  let score = 0;
+  if (clusterOf(a) !== clusterOf(b)) return 0;
+  // Кластер педикюра маленький, поэтому его страницы связаны между собой
+  // по факту принадлежности, даже когда теги не пересекаются.
+  let score = clusterOf(a) === 'hands' ? 0 : 2;
   for (const [axis, val] of Object.entries(a.tags)) {
     if (b.tags[axis] === val) score += axis === 'length' ? 1 : 2;
   }
@@ -148,6 +218,15 @@ function buildGallery(combo) {
 }
 
 function defaultSteps(combo) {
+  if (clusterOf(combo) === 'toes') {
+    return [
+      { title: 'Trim and shape', text: 'Trim straight across, soften sharp corners, and leave enough free edge to avoid pressure at the sides.' },
+      { title: 'Prepare the nail plate', text: 'Gently push back cuticles, remove surface oil, and use a toe separator before applying product.' },
+      { title: 'Apply thin colour coats', text: `Build ${combo.specBase || 'the chosen colour'} in thin, even layers and keep product away from the sidewalls.` },
+      { title: 'Add the big-toe detail', text: 'Place the main accent on the big toe and simplify the smaller nails so the design remains clear at normal viewing distance.' },
+      { title: 'Seal and finish', text: 'Cap the free edge, let every layer dry or cure fully, then moisturise the surrounding skin without flooding the nail.' },
+    ];
+  }
   return [
     { title: 'Prep', text: 'Shape the nails and gently buff the surface. Push back cuticles and clean with alcohol.' },
     { title: 'Base', text: 'Apply a thin base coat and cure or let it dry fully before adding colour.' },
@@ -157,7 +236,39 @@ function defaultSteps(combo) {
   ];
 }
 
-function defaultSupplies() {
+function defaultSupplies(combo) {
+  if (clusterOf(combo) === 'toes') {
+    return [
+      { name: 'Smoothing Base Coat', kind: 'polish' },
+      { name: 'Colour Polish', kind: 'polish' },
+      { name: 'Toe Separators', kind: 'guide' },
+      { name: 'Glossy Top Coat', kind: 'polish' },
+    ];
+  }
+  if (combo.tags.technique === 'chrome' || /gold/.test(combo.slug)) {
+    return [
+      { name: 'Gel Base Colour', kind: 'polish' },
+      { name: 'No-Wipe Top Coat', kind: 'polish' },
+      { name: /gold/.test(combo.slug) ? 'Gold Powder or Foil' : 'Chrome Powder', kind: 'tool' },
+      { name: 'LED or UV Lamp', kind: 'tool' },
+    ];
+  }
+  if (combo.tags.technique === 'french' || /french/.test(combo.slug)) {
+    return [
+      { name: 'Sheer Base Colour', kind: 'polish' },
+      { name: 'Tip Colour', kind: 'polish' },
+      { name: 'Fine Liner Brush', kind: 'tool' },
+      { name: 'Glossy Top Coat', kind: 'polish' },
+    ];
+  }
+  if (/abstract|art|cherry|dot|bow|snowflake|tropical|flower|cute/.test(combo.slug)) {
+    return [
+      { name: 'Smoothing Base Coat', kind: 'polish' },
+      { name: 'Two or Three Art Colours', kind: 'polish' },
+      { name: /dot|cherry|flower/.test(combo.slug) ? 'Dotting Tool' : 'Fine Detail Brush', kind: 'tool' },
+      { name: 'Glossy Top Coat', kind: 'polish' },
+    ];
+  }
   return [
     { name: 'Base Coat', kind: 'polish' },
     { name: 'Colour Polish', kind: 'polish' },
@@ -187,7 +298,7 @@ function defaultFaq(combo) {
     nude: { q: `How should a nude shade match the skin?`, a: 'Match the undertone rather than trying to copy the exact depth. A little contrast keeps the nail from disappearing into the hand.' },
     white: { q: `How do I keep white polish from looking streaky?`, a: 'Use two or three thin coats over a smoothing base. Thick white layers cure unevenly and make the surface look bulky.' },
   };
-  const contextual = techniqueAnswers[combo.tags.technique]
+  const contextual = combo.seoFaq ?? techniqueAnswers[combo.tags.technique]
     ?? shapeAnswers[combo.tags.shape]
     ?? colourAnswers[combo.tags.color]
     ?? { q: `What is the easiest way to adapt this look?`, a: 'Keep the main colour and simplify the accent work. One detailed nail per hand usually gives the same effect with less upkeep.' };
@@ -281,9 +392,12 @@ export function enrich(combo, all = COMBOS) {
     })),
     hubLinks: buildHubLinks(combo),
     steps: combo.steps ?? defaultSteps(combo),
-    supplies: combo.supplies ?? defaultSupplies(),
+    supplies: combo.supplies ?? defaultSupplies(combo),
     faq: combo.faq ?? defaultFaq(combo),
     why: combo.why ?? defaultWhy(combo),
+    guideTitle: combo.guideTitle ?? `How to Choose ${name} Nails`,
+    guide: combo.guide ?? combo.answer,
+    metaDescription: combo.metaDescription ?? `${combo.answer} Browse practical ideas, colour options, wear times, salon costs, and tips for choosing the right finish.`.slice(0, 158),
     glance: combo.glance ?? { wear: '2–3 weeks', bestShape: 'Square, almond', salonTime: '45–60 minutes', price: '$40 – $70' },
     meta: combo.meta ?? { bestFor: 'Any length', lasts: '2–3 weeks', difficulty: 'Medium' },
     relatedSearches: (combo.relatedSearches ?? []).map((q) => ({ label: q, href: `/search/?q=${encodeURIComponent(q)}` })),
@@ -299,11 +413,15 @@ export const comboBySlug = (slug) => {
 
 /** Комбинации, относящиеся к значению оси: для страницы хаба. */
 export const combosForAxis = (axisId, valueSlug) =>
-  COMBOS.filter((c) => c.tags[axisId] === valueSlug).map((c) => enrich(c));
+  COMBOS.filter((c) => clusterOf(c) === 'hands' && c.tags[axisId] === valueSlug)
+    .sort(byReadiness)
+    .map((c) => enrich(c));
 
 /** Витрина главной. */
 export const featuredCombos = (limit = 16) =>
-  [...COMBOS].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || b.volume - a.volume)
+  [...COMBOS]
+    .filter((c) => clusterOf(c) === 'hands')
+    .sort(byReadiness)
     .slice(0, limit)
     .map((c) => enrich(c));
 
