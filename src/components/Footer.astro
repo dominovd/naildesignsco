@@ -1,6 +1,7 @@
 ---
 import { AXES } from '../data/taxonomy.js';
 import Brand from './Brand.astro';
+import SocialLinks from './SocialLinks.astro';
 import { SITE } from '../data/site.js';
 const year = new Date().getFullYear();
 const explore = AXES.map((a) => ({ label: a.navLabel, href: a.navHref ?? `/${a.slug}/` }));
@@ -16,6 +17,7 @@ const explore = AXES.map((a) => ({ label: a.navLabel, href: a.navHref ?? `/${a.s
         <p class="small" style="margin-top:8px">
           <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
         </p>
+        <SocialLinks />
       </div>
       <div>
         <h4>Explore</h4>

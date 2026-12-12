@@ -19,5 +19,12 @@ export const SITE = {
   adsEnabled: false,
   /** Картинка для соцсетей и Pinterest, если у страницы нет своей. */
   ogImage: '/images/ideas/short-french-tip-nails/01.webp',
+  /** Код из Pinterest → Settings → Claim → Website (мета-тег p:domain_verify). Пусто: тег не выводится. */
+  pinterestVerification: '8ff567a22e964675e7ae41668f760d55',
+  /** Профили сайта в соцсетях: иконки в футере и sameAs в разметке. */
+  social: [
+    { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/nail.designsco/' },
+    { id: 'pinterest', label: 'Pinterest', url: 'https://www.pinterest.com/naildesignsco/' },
+  ],
   googleSiteVerification: '-CwJ80fccP9ypD5EywaTRx1LyfGiZL366AawPpJZ0Ds',
 };
