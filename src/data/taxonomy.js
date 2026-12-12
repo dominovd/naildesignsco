@@ -40,7 +40,7 @@ export const AXES = [
     navLabel: 'Colors',
     intro: 'Start from a shade you already own: every colour below links to the looks built on it.',
     values: [
-      { slug: 'pink', label: 'Pink', volume: 150110, blurb: 'From milky nude-pink to hot fuchsia. The most searched nail colour, by a wide margin.' },
+      { slug: 'pink', label: 'Pink', volume: 150110, blurb: 'From milky nude-pink to hot fuchsia. The most searched nail colour in the US, just ahead of black.' },
       { slug: 'black', label: 'Black', volume: 139160, blurb: 'Glossy, matte or sheer. Reads sharp on short square and almond alike.' },
       { slug: 'white', label: 'White', volume: 100220, blurb: 'The base of every French tip, and a look on its own in milky and micro finishes.' },
       { slug: 'red', label: 'Red', volume: 94460, blurb: 'Classic red, cherry, burgundy. The one colour that suits every shape.' },

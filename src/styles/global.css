@@ -215,6 +215,8 @@ button.card__media {
 .icon-btn[aria-pressed='true'] svg { fill: currentColor; }
 .card__copy { background: transparent; width: 26px; height: 26px; flex: none; }
 .card__copy[data-copied='1'] { color: var(--accent); }
+#lb-copy[data-copied='1'] { color: var(--accent); }
+#lb-spec { user-select: text; }
 
 /* Плейсхолдер, пока нет файлов изображений. */
 .ph {
@@ -441,3 +443,5 @@ dialog.lightbox::backdrop { background: rgba(20, 18, 17, .72); }
 
 /* Кнопки в квизе и подборе цвета не должны растягиваться на всю колонку грида. */
 .quiz > button { justify-self: start; }
+
+.step-variants { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 2px; }

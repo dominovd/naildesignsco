@@ -1,4 +1,5 @@
 import { COMBOS } from '../data/combos.js';
+import { CONTENT_OVERRIDES } from '../data/content-overrides.js';
 import { AXES, AXIS_BY_ID, axisValue, hubHref } from '../data/taxonomy.js';
 import { scanImageDir, toneForSlot } from './images.js';
 
@@ -224,12 +225,12 @@ function defaultSteps(combo) {
       { title: 'Prepare the nail plate', text: 'Gently push back cuticles, remove surface oil, and use a toe separator before applying product.' },
       { title: 'Apply thin colour coats', text: `Build ${combo.specBase || 'the chosen colour'} in thin, even layers and keep product away from the sidewalls.` },
       { title: 'Add the big-toe detail', text: 'Place the main accent on the big toe and simplify the smaller nails so the design remains clear at normal viewing distance.' },
-      { title: 'Seal and finish', text: 'Cap the free edge, let every layer dry or cure fully, then moisturise the surrounding skin without flooding the nail.' },
+      { title: 'Seal and finish', text: 'Cap the free edge with top coat, then moisturise the surrounding skin without flooding the nail.', polish: 'Keep feet out of closed shoes for at least an hour while the polish sets.', gel: 'Cure each layer under the lamp; the finish is set as soon as it comes out.' },
     ];
   }
   return [
     { title: 'Prep', text: 'Shape the nails and gently buff the surface. Push back cuticles and clean with alcohol.' },
-    { title: 'Base', text: 'Apply a thin base coat and cure or let it dry fully before adding colour.' },
+    { title: 'Base', text: 'Apply a thin base coat before adding colour.', polish: 'Let it dry for a minute or two.', gel: 'Use a gel base and cure it under an LED lamp.' },
     { title: 'Colour', text: `Build ${tagPhrase(combo.tags) || 'the colour'} in two thin coats rather than one thick one.` },
     { title: 'Seal', text: 'Finish with a top coat, capping the free edge to stop early chipping.' },
     { title: 'Finish', text: 'Add cuticle oil and moisturiser. Reapply oil daily to keep the finish from dulling.' },
@@ -280,8 +281,8 @@ function defaultSupplies(combo) {
 function defaultFaq(combo) {
   const name = combo.h1.replace(/\s*Nail (Designs|Ideas)$/i, '').toLowerCase();
   const techniqueAnswers = {
-    french: { q: `How thin should the tip line be?`, a: 'On short nails, keep the line close to 1 mm. Medium and long nails can carry a wider tip without making the nail bed look shorter.' },
-    gel: { q: `Does this design need a gel lamp?`, a: 'Only gel products need curing. Regular polish can create the same colour layout, but it will not have the same three-week wear time.' },
+    french: { q: `How thin should the tip line be?`, a: 'On short nails, keep the line to 1 to 2 mm. Medium and long nails can carry a wider tip without making the nail bed look shorter.' },
+    gel: { q: `Does this design need a gel lamp?`, a: 'Only gel products need curing. Regular polish can create the same colour layout, but it usually lasts several days to a week instead of 2 to 3 weeks.' },
     chrome: { q: `Why does chrome need a gel base?`, a: 'Chrome powder needs a smooth, partly cured no-wipe surface to grip evenly. Regular polish rarely gives the same clean reflection.' },
     'cat-eye': { q: `What creates the moving cat-eye line?`, a: 'A magnet pulls metallic particles into a narrow band before the gel is cured. Holding the magnet closer makes the line sharper.' },
     ombre: { q: `How do you keep the fade smooth?`, a: 'Use thin layers and overlap the two colours while they are still workable. Several light passes look cleaner than one heavy blend.' },
@@ -306,7 +307,7 @@ function defaultFaq(combo) {
   return [
     { q: `How long do ${name} nails last?`, a: `The expected wear is ${combo.glance?.wear ?? '2–3 weeks'}. Regular polish usually lasts less than gel, while extensions need an infill as the natural nail grows.` },
     contextual,
-    { q: `What shape works best for ${name} nails?`, a: `${combo.glance?.bestShape ?? 'Square and almond'} give this design the clearest proportions without adding unnecessary length.` },
+    { q: `What shape works best for ${name} nails?`, a: `${joinShapes(combo.glance?.bestShape ?? 'Square, almond')} give this design the clearest proportions without adding unnecessary length.` },
     { q: `How much do ${name} nails cost at a salon?`, a: `A typical appointment is ${combo.glance?.price ?? '$40 – $70'}. Detailed art, removal, repairs, and extensions can increase the final price.` },
   ];
 }
@@ -372,7 +373,23 @@ export function shortName(h1) {
 }
 
 /** Полностью достроенная комбинация. */
-export function enrich(combo, all = COMBOS) {
+/** Обрезка по границе слова: без «...salon costs, and tips for choosing the right finish. Brow». */
+function clip(text, max) {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max + 1).replace(/\s+\S*$/, '');
+  return cut.replace(/[,;:]$/, '');
+}
+
+/** «Square, round, almond» → «Square, round and almond» для подлежащего во множественном числе. */
+function joinShapes(list) {
+  const parts = list.split(/\s*,\s*/).filter(Boolean);
+  if (parts.length < 2) return parts[0] ?? list;
+  const tail = parts.pop().toLowerCase();
+  return `${parts.join(', ')} and ${tail}`;
+}
+
+export function enrich(raw, all = COMBOS) {
+  const combo = { ...raw, ...(CONTENT_OVERRIDES[raw.slug] ?? {}) };
   const name = shortName(combo.h1);
   return {
     ...combo,
@@ -397,7 +414,7 @@ export function enrich(combo, all = COMBOS) {
     why: combo.why ?? defaultWhy(combo),
     guideTitle: combo.guideTitle ?? `How to Choose ${name} Nails`,
     guide: combo.guide ?? combo.answer,
-    metaDescription: combo.metaDescription ?? `${combo.answer} Browse practical ideas, colour options, wear times, salon costs, and tips for choosing the right finish.`.slice(0, 158),
+    metaDescription: combo.metaDescription ?? clip(`${combo.answer} Browse practical ideas, colour options, wear times, salon costs, and tips for choosing the right finish.`, 158),
     glance: combo.glance ?? { wear: '2–3 weeks', bestShape: 'Square, almond', salonTime: '45–60 minutes', price: '$40 – $70' },
     meta: combo.meta ?? { bestFor: 'Any length', lasts: '2–3 weeks', difficulty: 'Medium' },
     relatedSearches: (combo.relatedSearches ?? []).map((q) => ({ label: q, href: `/search/?q=${encodeURIComponent(q)}` })),

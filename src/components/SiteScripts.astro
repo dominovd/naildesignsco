@@ -57,15 +57,28 @@
   }
 
   async function copySpec(text, btn) {
+    let ok = true;
     try { await navigator.clipboard.writeText(text); }
     catch {
       const ta = document.createElement('textarea');
       ta.value = text; document.body.appendChild(ta); ta.select();
-      document.execCommand('copy'); ta.remove();
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+      ta.remove();
     }
     if (btn) {
-      btn.dataset.copied = '1';
-      setTimeout(() => delete btn.dataset.copied, 1400);
+      btn.dataset.copied = ok ? '1' : '0';
+      // Кнопка с текстом меняет подпись, иконка подсвечивается через CSS.
+      if (btn.dataset.label === undefined && btn.textContent.trim()) btn.dataset.label = btn.textContent;
+      if (btn.dataset.label) btn.textContent = ok ? 'Copied ✓' : 'Select the text above to copy';
+      setTimeout(() => {
+        delete btn.dataset.copied;
+        if (btn.dataset.label) btn.textContent = btn.dataset.label;
+      }, 1800);
+    }
+    // Если буфер недоступен, текст остаётся видимым и выделенным в лайтбоксе.
+    if (!ok) {
+      const spec = document.getElementById('lb-spec');
+      if (spec && dlg?.open) { const r = document.createRange(); r.selectNodeContents(spec); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
     }
   }
 

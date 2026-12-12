@@ -1,0 +1,18 @@
+{
+  "_default": [
+    "Rewrite `guide` as 2 or 3 short paragraphs on how to choose this design: tip or detail width, shape, colour contrast with the skin, finish, and how the choice changes with nail length and daily wear. Use concrete examples from this page's variants (by name). Do not repeat `answer`.",
+    "Rewrite `guideTitle` as a heading with the keyword or a close variant.",
+    "Rewrite `why` as 2 paragraphs specific to this design, not to the general category. Each paragraph 2 or 3 sentences.",
+    "Return the full FAQ: 5 to 7 questions. Keep good existing answers, fix any that contradict the facts, add questions people really ask about this design (how long it lasts, whether it suits short nails or a job with the hands, what to tell the salon, gel vs regular polish). Answers 2 to 4 sentences.",
+    "Rewrite `metaDescription` (140 to 158 characters) with the keyword near the start and one concrete detail from the page."
+  ],
+  "_slugs": [
+    "christmas-nails", "cat-eye-nails", "short-french-tip-nails", "summer-french-tip-nails",
+    "chrome-nails", "ombre-nails", "short-square-nails", "white-french-tip-nails",
+    "black-almond-nails", "summer-pink-nails", "short-gel-nails", "red-coffin-nails",
+    "almond-french-tip-nails", "glazed-nude-nails", "wedding-guest-nails"
+  ],
+  "short-french-tip-nails": [
+    "In `guide`, explain tip width on short nails with numbers from the facts (micro tip 1 to 2 mm) and how square vs round vs almond changes the look."
+  ]
+}

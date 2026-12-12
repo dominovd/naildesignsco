@@ -3,6 +3,7 @@
  * Слот под дисплей. Место зарезервировано с самого начала: рекламу нельзя
  * ставить до первой галереи, и нельзя вставлять её потом «поверх» готовой сетки.
  */
+import { SITE } from '../data/site.js';
 const { label = 'Advertisement', id } = Astro.props;
 ---
-<div class="ad" data-ad-slot={id}>{label}</div>
+{SITE.adsEnabled && <div class="ad" data-ad-slot={id}>{label}</div>}

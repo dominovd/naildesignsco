@@ -47,9 +47,9 @@ const STARTER = [
     ],
     steps: [
       { title: 'Prep', text: 'Shape nails and gently buff the surface. Push back cuticles and clean with alcohol.' },
-      { title: 'Base colour', text: 'Apply a sheer nude or pink base and cure (or let air dry) for even coverage.' },
+      { title: 'Base colour', text: 'Apply a sheer nude or pink base in one or two thin coats for even coverage.', polish: 'Let each coat dry for about two minutes before the next.', gel: 'Cure each coat under an LED lamp, usually 30-60 seconds.' },
       { title: 'Paint the tip', text: 'Use a thin brush to paint a clean tip line. Keep it thin for a natural, elongated look.' },
-      { title: 'Seal', text: 'Apply a clear top coat to smooth and protect. Cure (or let air dry) fully.' },
+      { title: 'Seal', text: 'Apply a clear top coat over the whole nail and cap the free edge.', polish: 'Leave it to dry for 10-15 minutes and avoid pressure on the nails for an hour.', gel: 'Cure under the lamp, then wipe off the sticky layer if the top coat is not no-wipe.' },
       { title: 'Finish', text: 'Add cuticle oil and moisturiser for a healthy, glossy finish.' },
     ],
     supplies: [
@@ -186,8 +186,8 @@ const STARTER = [
     tags: { color: 'black', shape: 'almond' },
     answer:
       'Black on an almond shape is the sharpest combination in the niche. Glossy reads polished, matte reads soft, and a single chrome accent keeps it from going flat.',
-    meta: { bestFor: 'Medium to long', lasts: '3–4 weeks', difficulty: 'Medium' },
-    glance: { wear: '3–4 weeks', bestShape: 'Almond', salonTime: '60–75 minutes', price: '$50 – $85' },
+    meta: { bestFor: 'Medium to long', lasts: '2–3 weeks', difficulty: 'Medium' },
+    glance: { wear: '2–3 weeks', bestShape: 'Almond', salonTime: '60–75 minutes', price: '$50 – $85' },
     variants: [
       { title: 'Classic Black Almond Nails', spec: 'medium almond, opaque black, glossy finish' },
       { title: 'Glossy Black Almond Nails', spec: 'medium almond, jet black glass finish' },
@@ -262,8 +262,8 @@ const STARTER = [
     tags: { color: 'red', shape: 'coffin' },
     answer:
       'Coffin shape gives red the flat surface it needs to look saturated. Cherry and blood red read sharpest; burgundy softens the shape for autumn.',
-    meta: { bestFor: 'Extensions', lasts: '3–4 weeks', difficulty: 'Salon' },
-    glance: { wear: '3–4 weeks', bestShape: 'Coffin', salonTime: '75–90 minutes', price: '$60 – $95' },
+    meta: { bestFor: 'Extensions', lasts: '2–3 weeks', difficulty: 'Salon' },
+    glance: { wear: '2–3 weeks', bestShape: 'Coffin', salonTime: '75–90 minutes', price: '$60 – $95' },
     variants: [
       { title: 'Classic Red Coffin Nails', spec: 'long coffin, saturated red gloss, crisp flat tips' },
       { title: 'Cherry Red Coffin Nails', spec: 'long coffin, classic cherry red gel' },
