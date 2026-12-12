@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { SITE } from '../data/site.js';
+import SocialLinks from '../components/SocialLinks.astro';
 
 /**
  * Страница для мастеров: прислать свои работы. Бэкенда нет, поэтому отправка: письмо
@@ -36,6 +37,10 @@ const mailto = `mailto:${inbox}?subject=${encodeURIComponent(subject)}&body=${en
       </p>
       <p><a class="btn btn--solid" href={mailto}>Send your work</a></p>
       <p class="small muted">Opens an email to {inbox} with a short form. Attach photos or paste links.</p>
+      <div class="contact-social">
+        <span class="small muted">Or message us on Instagram, or follow our boards:</span>
+        <SocialLinks />
+      </div>
     </header>
 
     <section class="section two-col">

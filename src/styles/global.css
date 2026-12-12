@@ -399,9 +399,11 @@ table.glance th { background: var(--surface); font-weight: 500; color: var(--ink
 .footer-grid a:hover { color: var(--accent); }
 /* Кнопка в футере: общие стили ссылок футера не должны перебивать цвет текста кнопки. */
 .footer-grid a.btn--solid, .footer-grid a.btn--solid:hover { color: var(--accent-ink); font-size: 13px; }
-.social { list-style: none; margin: 12px 0 0; padding: 0; display: flex; gap: 8px; }
-.footer-grid .social a { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line, #e5e5e5); color: var(--ink-2); }
-.footer-grid .social a:hover { color: var(--accent); border-color: var(--accent); }
+.social, .footer-grid ul.social { list-style: none; margin: 12px 0 0; padding: 0; display: flex; gap: 8px; }
+.social a, .footer-grid .social a { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line, #e5e5e5); color: var(--ink-2); }
+.social a:hover, .footer-grid .social a:hover { color: var(--accent); border-color: var(--accent); }
+.contact-social { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.contact-social .social { margin: 0; }
 .copyright { text-align: center; color: var(--muted); font-size: 12px; margin-top: 26px; }
 
 form.subscribe { display: flex; gap: 6px; }

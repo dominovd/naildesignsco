@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import FaqBlock from '../components/FaqBlock.astro';
 import { SITE } from '../data/site.js';
+import SocialLinks from '../components/SocialLinks.astro';
 
 const reasons = [
   {
@@ -69,6 +70,10 @@ const contactLd = {
       <p style="margin-top:14px">
         <a class="btn btn--solid" href={`mailto:${SITE.email}`}>{SITE.email}</a>
       </p>
+      <div class="contact-social">
+        <span class="small muted">Or find us on Instagram and Pinterest:</span>
+        <SocialLinks />
+      </div>
     </header>
 
     <section class="section two-col">
