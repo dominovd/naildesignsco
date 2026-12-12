@@ -397,6 +397,8 @@ table.glance th { background: var(--surface); font-weight: 500; color: var(--ink
 .footer-grid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
 .footer-grid a { font-size: 13px; color: var(--ink-2); }
 .footer-grid a:hover { color: var(--accent); }
+/* Кнопка в футере: общие стили ссылок футера не должны перебивать цвет текста кнопки. */
+.footer-grid a.btn--solid, .footer-grid a.btn--solid:hover { color: var(--accent-ink); font-size: 13px; }
 .copyright { text-align: center; color: var(--muted); font-size: 12px; margin-top: 26px; }
 
 form.subscribe { display: flex; gap: 6px; }
