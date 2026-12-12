@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import DesignCards from '../components/DesignCards.astro';
+import { AXIS_BY_ID } from '../data/taxonomy.js';
+import { FINDER_AXES } from '../lib/designs.js';
+
+/**
+ * Подборщик дизайнов: сужает выбор по всем осям сразу и сохраняет условия в URL.
+ * noindex: пересечения без своей страницы не должны конкурировать со страницами-комбинациями.
+ */
+const axes = FINDER_AXES.map((id) => ({ id, label: AXIS_BY_ID[id].label, values: AXIS_BY_ID[id].values.map((v) => ({ slug: v.slug, label: v.label })) }));
+---
+<BaseLayout
+  title="Nail Design Finder: Filter by Length, Shape, Colour and Technique"
+  description="Narrow nail designs by length, shape, colour, technique, season and occasion at once, then save them or copy the spec for your salon."
+  noindex={true}
+>
+  <div class="wrap">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Design finder', href: '/designs/' }]} />
+
+    <header class="section" style="margin-top:0">
+      <h1 id="finder-title">Nail design finder</h1>
+      <p class="lede">Combine length, shape, colour and technique. Every filter keeps the others, and the link keeps your choice.</p>
+    </header>
+
+    <form class="finder" id="finder">
+      {axes.map((a) => (
+        <label class="finder__field">
+          <span class="small muted">{a.label}</span>
+          <select name={a.id}>
+            <option value="">Any</option>
+            {a.values.map((v) => <option value={v.slug}>{v.label}</option>)}
+          </select>
+        </label>
+      ))}
+      <button class="btn btn--solid" type="submit">Show designs</button>
+      <button class="btn btn--plain" type="reset" id="finder-reset">Clear</button>
+    </form>
+
+    <p class="small muted" id="finder-status" style="margin-top:12px">Loading designs…</p>
+    <div class="grid" id="finder-grid"></div>
+    <DesignCards />
+  </div>
+
+  <script is:inline define:vars={{ axes }}>
+    (() => {
+      const form = document.getElementById('finder');
+      const grid = document.getElementById('finder-grid');
+      const status = document.getElementById('finder-status');
+      const title = document.getElementById('finder-title');
+      const labelOf = Object.fromEntries(axes.flatMap((a) => a.values.map((v) => [a.id + ':' + v.slug, v.label])));
+      let index = [];
+      const matches = (d, f) => window.ndCards.matches(d, f);
+      // form.elements.length занято числом полей, поэтому поля ищем по name.
+      const field = (id) => form.querySelector('[name="' + id + '"]');
+      const current = () => Object.fromEntries(axes.map((a) => [a.id, field(a.id).value]).filter(([, v]) => v));
+
+      function render(push) {
+        const f = current();
+        const hits = index.filter((d) => matches(d, f));
+        const words = axes.filter((a) => f[a.id]).map((a) => labelOf[a.id + ':' + f[a.id]]);
+        title.textContent = words.length ? words.join(' ') + ' nail designs' : 'Nail design finder';
+        status.textContent = hits.length
+          ? hits.length + ' design' + (hits.length === 1 ? '' : 's') + (words.length ? ' match ' + words.join(', ').toLowerCase() : '')
+          : 'Nothing matches all of these yet. Remove one filter to widen the choice.';
+        window.ndCards.render(grid, hits.slice(0, 120));
+        const qs = new URLSearchParams(f).toString();
+        if (push) history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+      }
+
+      const params = new URLSearchParams(location.search);
+      for (const a of axes) if (params.get(a.id)) field(a.id).value = params.get(a.id);
+      form.addEventListener('change', () => render(true));
+      form.addEventListener('submit', (e) => { e.preventDefault(); render(true); });
+      form.addEventListener('reset', () => setTimeout(() => render(true)));
+
+      window.ndCards.load().then((data) => { index = data; render(false); });
+    })();
+  </script>
+</BaseLayout>

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import DesignCards from '../../components/DesignCards.astro';
 import { AXIS_BY_ID, hubHref } from '../../data/taxonomy.js';
 
 const shapes = AXIS_BY_ID.shape.values;
@@ -78,6 +79,9 @@ const questions = [
       <p class="lede" id="result-why"></p>
       <p><a class="btn btn--solid" id="result-link" href="/">See designs for this shape</a></p>
       <p class="small muted" id="result-alt"></p>
+      <h3 style="margin-top:24px" id="result-cards-title">Designs in this shape</h3>
+      <div class="grid" id="result-cards"></div>
+      <DesignCards />
     </section>
 
     <section class="section">
@@ -124,6 +128,17 @@ const questions = [
         link.textContent = 'See ' + win.label.toLowerCase() + ' nail designs';
         document.getElementById('result-alt').textContent =
           'Close second: ' + second.label + ': ' + second.blurb;
+        // Дизайны с этой формой и длиной из ответа; если таких мало, без условия по длине.
+        window.ndCards.load().then((data) => {
+          const strict = data.filter((x) => window.ndCards.matches(x, { shape: win.slug, length: d.length }));
+          const loose = data.filter((x) => window.ndCards.matches(x, { shape: win.slug }) && !strict.includes(x));
+          const items = strict.concat(loose).slice(0, 9);
+          document.getElementById('result-cards-title').textContent = strict.length >= 3
+            ? win.label + ' designs at ' + d.length + ' length'
+            : win.label + ' designs';
+          window.ndCards.render(document.getElementById('result-cards'), items);
+          link.href = window.ndCards.href(strict.length >= 3 && d.length === 'short' ? { shape: win.slug, length: 'short' } : { shape: win.slug });
+        });
         const box = document.getElementById('result');
         box.hidden = false;
         box.scrollIntoView({ block: 'start' });

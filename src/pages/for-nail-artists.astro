@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { SITE } from '../data/site.js';
+
+/**
+ * Страница для мастеров: прислать свои работы. Бэкенда нет, поэтому отправка: письмо
+ * на hello@ с готовым шаблоном. Условия те же, что в письмах мастерам (Sheet «Nail artists outreach»).
+ */
+const inbox = 'hello@naildesignsco.com';
+const subject = 'My nail work for naildesignsco.com';
+const body = [
+  'Name:',
+  'Instagram or TikTok:',
+  'City / country:',
+  'Booking link (shown under your photos):',
+  '',
+  'Photos: attach them or paste links. Natural light, the whole hand in frame, no heavy filters.',
+  'Which designs are they (for example: short white french tip, almond chrome):',
+  '',
+  'I confirm these are my own photos of my own work and the client is fine with them being published.',
+].join('\n');
+const mailto = `mailto:${inbox}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+---
+<BaseLayout
+  title="For Nail Artists: Get Your Work Featured | Nail Designs"
+  description="Send photos of your nail work. We feature them on the matching design pages with your name and a link to your Instagram or booking page."
+>
+  <div class="wrap">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'For nail artists', href: '/for-nail-artists/' }]} />
+    <header class="section" style="margin-top:0">
+      <h1>Get your nail work featured</h1>
+      <p class="lede">
+        People use this site to pick a design and take it to a salon. Send us your work and we put it on the
+        page for that design, with your name and a link to where clients can book you.
+      </p>
+      <p><a class="btn btn--solid" href={mailto}>Send your work</a></p>
+      <p class="small muted">Opens an email to {inbox} with a short form. Attach photos or paste links.</p>
+    </header>
+
+    <section class="section two-col">
+      <div>
+        <h2>What you get</h2>
+        <ul>
+          <li>Your name and @handle under every photo of yours, linked to your Instagram or booking page.</li>
+          <li>A short artist note on the page: where you work and how to book.</li>
+          <li>Your photos next to the exact search people type, such as "short french tip nails".</li>
+        </ul>
+      </div>
+      <div>
+        <h2>How it works</h2>
+        <ul>
+          <li>You keep all rights. We publish only the photos you send and approve.</li>
+          <li>We remove any photo within 48 hours if you ask, by replying to the same email.</li>
+          <li>No fee either way: we do not charge you and do not pay for photos.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>What photos work best</h2>
+      <ul>
+        <li>Your own work on a real client or your own hand, with the client's consent.</li>
+        <li>Natural light, the whole hand in frame, sharp focus on the nails. Portrait (3:4) crops best.</li>
+        <li>No heavy filters or text over the image. A plain or soft background is ideal.</li>
+        <li>Any length and shape. We especially look for short nails, French tips, chrome and seasonal sets.</li>
+      </ul>
+      <p style="margin-top:16px"><a class="btn btn--solid" href={mailto}>Send your work</a></p>
+    </section>
+  </div>
+</BaseLayout>

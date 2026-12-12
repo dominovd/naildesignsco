@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import DesignCards from '../../components/DesignCards.astro';
 import { AXIS_BY_ID, hubHref } from '../../data/taxonomy.js';
 
 const colors = AXIS_BY_ID.color.values;
@@ -60,8 +61,12 @@ const moods = [
 
     <section class="section" id="mresult" hidden>
       <h2>Your shades</h2>
-      <div class="linkrow" id="mlist"></div>
+      <ul class="shade-list" id="mshades"></ul>
       <p class="small muted" id="mnote" style="margin-top:12px"></p>
+      <h3 style="margin-top:24px">Designs in these shades</h3>
+      <div class="grid" id="mcards"></div>
+      <div class="linkrow" id="mlist" style="margin-top:16px"></div>
+      <DesignCards />
     </section>
 
     <section class="section">
@@ -87,6 +92,27 @@ const moods = [
         deep: 'On deeper hands, saturated colour and metallics read beautifully: pick nudes with warmth rather than beige.',
       };
 
+      // Конкретные оттенки для каждой категории: что назвать мастеру.
+      const SHADES = {
+        cool:    { nude: 'pink-beige, soft taupe', pink: 'milky pink, cool rose', white: 'milky white, bright white', blue: 'navy, cobalt', purple: 'lilac, lavender', red: 'blue-red, cherry', black: 'glossy black', green: 'emerald' },
+        neutral: { nude: 'sheer nude, greige', pink: 'blush, dusty rose', white: 'milky white', red: 'classic red, cherry', green: 'sage, emerald', purple: 'mauve, plum', black: 'glossy black', blue: 'sky blue, navy' },
+        warm:    { nude: 'warm beige, caramel', white: 'soft cream white', pink: 'peachy pink, coral pink', red: 'tomato red, brick', green: 'olive, pine', purple: 'plum, berry', black: 'soft black, espresso', blue: 'teal' },
+      };
+      // Что подсказывает ответ «что должен делать маникюр»: порядок карточек, не фильтр.
+      const MOOD_TECH = { everyday: ['french', 'gel'], seasonal: [], statement: ['chrome', 'cat-eye', 'ombre', 'glitter'] };
+
+      async function showCards(picks, mood) {
+        const data = await window.ndCards.load();
+        const prefer = MOOD_TECH[mood];
+        const score = (d) => (d.f.technique || []).some((t) => prefer.includes(t)) ? 1 : 0;
+        const out = [];
+        for (const color of picks) {
+          const hits = data.filter((d) => (d.f.color || []).includes(color) && !out.includes(d)).sort((a, b) => score(b) - score(a));
+          out.push(...hits.slice(0, 4));
+        }
+        window.ndCards.render(document.getElementById('mcards'), out);
+      }
+
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         const d = Object.fromEntries(new FormData(form));
@@ -94,14 +120,20 @@ const moods = [
         const byslug = Object.fromEntries(colors.map((c) => [c.slug, c]));
         const list = document.getElementById('mlist');
         list.innerHTML = '';
+        const shades = document.getElementById('mshades');
+        shades.innerHTML = '';
         for (const p of picks) {
           const c = byslug[p];
           if (!c) continue;
+          const li = document.createElement('li');
+          li.innerHTML = '<strong>' + c.label + ':</strong> ' + (SHADES[d.tone][p] || c.label.toLowerCase());
+          shades.appendChild(li);
           const a = document.createElement('a');
-          a.href = '/color/' + c.slug + '/';
-          a.textContent = c.label + ' nails';
+          a.href = window.ndCards.href({ color: c.slug });
+          a.textContent = 'All ' + c.label.toLowerCase() + ' designs';
           list.appendChild(a);
         }
+        showCards(picks, d.mood);
         document.getElementById('mnote').textContent = DEPTH_NOTE[d.depth];
         const box = document.getElementById('mresult');
         box.hidden = false;

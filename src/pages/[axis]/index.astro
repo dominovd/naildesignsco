@@ -55,7 +55,7 @@ const guide = guides[axisId];
 ---
 <BaseLayout
   title={`Nail Designs by ${axis.label}: All ${axis.navLabel}`}
-  description={axis.intro}
+  description={axis.intro.length >= 110 ? axis.intro : `${axis.intro} Every option links to its designs, with salon specs you can copy.`}
 >
   <div class="wrap">
     <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: axis.navLabel, href: `/${axis.slug}/` }]} />

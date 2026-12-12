@@ -2,6 +2,7 @@ import { COMBOS } from '../data/combos.js';
 import { CONTENT_OVERRIDES } from '../data/content-overrides.js';
 import { AXES, AXIS_BY_ID, axisValue, hubHref } from '../data/taxonomy.js';
 import { scanImageDir, toneForSlot } from './images.js';
+import { FINDER_AXES, countMatches, finderHref } from './designs.js';
 
 /** Порядок осей в хлебных крошках: от самого широкого к самому узкому. */
 const CRUMB_ORDER = ['length', 'occasion', 'season', 'technique', 'color', 'shape'];
@@ -106,26 +107,37 @@ function buildCrumbs(combo) {
  * никогда не бывает чисто клиентским переключателем.
  */
 function buildFilters(combo, all) {
+  // Контекст страницы: оси, значение которых есть в её запросе («short french tip» = длина + техника).
+  // Остальные теги (белый цвет у френча, квадрат у короткого) случайны и при смене фильтра не держатся.
+  const kw = combo.keyword.toLowerCase().replace(/-/g, ' ');
+  const context = Object.fromEntries(Object.entries(combo.tags).filter(([axis, v]) => {
+    const label = axisValue(axis, v)?.label?.toLowerCase() ?? v;
+    return kw.includes(v.replace(/-/g, ' ')) || kw.includes(label);
+  }));
   const groups = [];
   for (const axis of AXES) {
-    if (axis.id === 'occasion') continue;
+    if (axis.id === 'occasion' || !FINDER_AXES.includes(axis.id)) continue;
     const current = combo.tags[axis.id];
-    const sameCluster = all.filter((c) => clusterOf(c) === clusterOf(combo));
-    const options = axis.values
-      .map((v) => {
-        if (v.slug === current) return { label: v.label, href: hubHref(axis.id, v.slug), current: true };
-        const sibling = sameCluster.find(
-          (c) => c.slug !== combo.slug && c.tags[axis.id] === v.slug && sharesAnotherAxis(c, combo, axis.id),
-        );
-        return { label: v.label, href: sibling ? `/ideas/${sibling.slug}/` : hubHref(axis.id, v.slug), current: false };
-      })
-      .slice(0, 8);
-    if (!options.length) continue;
+    const options = [];
+    for (const v of axis.values) {
+      if (v.slug === current) { options.push({ label: v.label, href: hubHref(axis.id, v.slug), current: true }); continue; }
+      const want = { ...context, [axis.id]: v.slug };
+      // Своя страница ровно с этими условиями: ведём на неё.
+      const page = all.find((c) => c.slug !== combo.slug && clusterOf(c) === clusterOf(combo)
+        && Object.entries(want).every(([a, val]) => c.tags[a] === val)
+        && Object.keys(c.tags).filter((a) => a !== 'shape' && a !== 'color').every((a) => a in want));
+      if (page) { options.push({ label: v.label, href: `/ideas/${page.slug}/`, hint: shortName(page.h1) }); continue; }
+      // Иначе: подборщик с теми же условиями, если там есть хоть один дизайн.
+      if (clusterOf(combo) !== 'hands') continue;
+      const n = countMatches(want);
+      if (n > 0) options.push({ label: v.label, href: finderHref(want), hint: `${n} design${n === 1 ? '' : 's'}`, rel: 'nofollow' });
+    }
+    if (options.filter((o) => !o.current).length === 0) continue;
     groups.push({
       id: axis.id,
       label: axis.label,
       currentLabel: current ? axisValue(axis.id, current)?.label ?? 'Any' : 'Any',
-      options,
+      options: options.slice(0, 10),
     });
   }
   return groups;
@@ -201,7 +213,7 @@ function buildHubLinks(combo) {
     .filter(Boolean);
 }
 
-function buildGallery(combo) {
+export function buildGallery(combo) {
   const dir = `ideas/${combo.slug}`;
   const files = scanImageDir(dir);
   const variants = buildVariants(combo);

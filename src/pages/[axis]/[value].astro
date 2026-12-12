@@ -77,11 +77,19 @@ const collectionLd = {
     url: new URL(c.href, Astro.site ?? 'https://naildesignsco.com').href,
   })),
 };
+
+// Короткие blurb (55-70 знаков) дополняются до нормальной длины meta description.
+function hubDescription(blurb, h1) {
+  if (blurb.length >= 110) return blurb;
+  const tail = ` Browse ${h1.toLowerCase()} by length and shape, and copy the spec for your salon.`;
+  return (blurb + tail).length <= 160 ? blurb + tail : blurb + ' Browse designs and copy the spec for your salon.';
+}
 ---
 <BaseLayout
   title={`${h1} | Ideas by ${axis.label}`}
-  description={value.blurb}
+  description={hubDescription(value.blurb, h1)}
   jsonLd={[collectionLd]}
+  preloadImage={(own[0] ?? fallback[0])?.gallery.find((g) => g.src)?.src}
   noindex={noindex}
 >
   <div class="wrap">
@@ -98,10 +106,10 @@ const collectionLd = {
       <p class="lede">{value.blurb}</p>
     </header>
 
-    <div class="chips" aria-label={`Other ${axis.label.toLowerCase()} options`}>
+    <nav class="chips" aria-label={`Other ${axis.label.toLowerCase()} options`}>
       <a class="chip" href={hubHref(axisId, valueSlug)} aria-current="page">{value.label}</a>
       {siblings.map((s) => <a class="chip" href={hubHref(axisId, s.slug)}>{s.label}</a>)}
-    </div>
+    </nav>
 
     <section class="section">
       <h2>{label} nail collections</h2>

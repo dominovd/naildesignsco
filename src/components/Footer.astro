@@ -29,6 +29,7 @@ const explore = AXES.map((a) => ({ label: a.navLabel, href: a.navHref ?? `/${a.s
         <ul>
           <li><a href="/tools/nail-shape-quiz/">Nail Shape Quiz</a></li>
           <li><a href="/tools/color-matcher/">Colour Matcher</a></li>
+          <li><a href="/designs/">Design Finder</a></li>
           <li><a href="/search/">Search</a></li>
           <li><a href="/saved/">Saved Ideas</a></li>
         </ul>
@@ -38,6 +39,7 @@ const explore = AXES.map((a) => ({ label: a.navLabel, href: a.navHref ?? `/${a.s
         <ul>
           <li><a href="/about/">Our Story</a></li>
           <li><a href="/about/#how-it-works">How It Works</a></li>
+          <li><a href="/for-nail-artists/">For Nail Artists</a></li>
           <li><a href="/contact/">Contact Us</a></li>
           <li><a href="/sitemap/">Sitemap</a></li>
           <li><a href="/privacy/">Privacy Policy</a></li>
@@ -45,12 +47,10 @@ const explore = AXES.map((a) => ({ label: a.navLabel, href: a.navHref ?? `/${a.s
         </ul>
       </div>
       <div>
-        <h4>Stay Inspired</h4>
-        <p class="small muted">Get new ideas and nail tips straight to your inbox.</p>
-        <form class="subscribe" action="/subscribe/" method="post">
-          <input type="email" name="email" placeholder="Email address" aria-label="Email address" required />
-          <button class="btn btn--solid" type="submit" aria-label="Subscribe">→</button>
-        </form>
+        {/* Подписка скрыта: рассылки нет, форма никуда не отправляла. */}
+        <h4>Nail Artists</h4>
+        <p class="small muted">Get your work featured with your name and booking link.</p>
+        <p><a class="btn btn--solid" href="/for-nail-artists/">Send your work</a></p>
       </div>
     </div>
     <p class="copyright">© {year} Nail Designs. All rights reserved.</p>

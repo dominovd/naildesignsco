@@ -61,7 +61,7 @@ const itemListLd = {
 };
 ---
 <BaseLayout
-  title="Nail Design Ideas: Short, French Tip, Almond, Chrome & Seasonal Looks"
+  title="Nail Design Ideas: Short, French Tip, Almond, Chrome & Seasonal"
   description="Browse nail design ideas by length, shape, colour, season and technique. Save the looks you like and copy a description for your nail artist."
   jsonLd={[itemListLd]}
 >
@@ -80,11 +80,11 @@ const itemListLd = {
 
     <section class="section">
       <h2>Trending Nail Ideas</h2>
-      <div class="chips" role="navigation" aria-label="Idea categories">
+      <nav class="chips" aria-label="Idea categories">
         {chips.map((c) => (
           <a class="chip" href={c.href} aria-current={c.current ? 'page' : undefined}>{c.label}</a>
         ))}
-      </div>
+      </nav>
 
       <div class="grid" style="margin-top:14px">
         {featured.slice(0, 8).map((c, i) => (

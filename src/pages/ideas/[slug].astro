@@ -87,6 +87,9 @@ const hasPublishedImage = combo.gallery.some((item) => item.src);
       <div class="grid">
         {combo.gallery.slice(8).map((g) => <IdeaCard item={g} />)}
       </div>
+      <p class="artist-cta">
+        Nail artist? <a href="/for-nail-artists/">Send your {combo.name.toLowerCase()} work</a> and we feature it here with your name and booking link.
+      </p>
     </section>
 
     <section class="section">

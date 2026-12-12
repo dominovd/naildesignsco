@@ -13,6 +13,8 @@
       <div class="lightbox__actions">
         <button class="btn" type="button" id="lb-save">Save</button>
         <button class="btn btn--plain" type="button" id="lb-copy">Copy for salon</button>
+        <button class="btn btn--plain" type="button" id="lb-pin">Pinterest</button>
+        <button class="btn btn--plain" type="button" id="lb-share">Share</button>
         <button class="btn btn--plain" type="button" id="lb-close">Close</button>
       </div>
     </div>
@@ -56,6 +58,65 @@
     paint();
   }
 
+  // Временная подпись на кнопке: у кнопки-иконки с подписью меняется только .act-label.
+  function flash(btn, text, ok = true) {
+    const target = btn.querySelector('.act-label') || (btn.children.length ? null : btn);
+    btn.dataset.copied = ok ? '1' : '0';
+    if (target) {
+      if (target.dataset.label === undefined) target.dataset.label = target.textContent;
+      target.textContent = text;
+    } else {
+      btn.setAttribute('title', text);
+    }
+    clearTimeout(btn._t);
+    btn._t = setTimeout(() => {
+      delete btn.dataset.copied;
+      if (target) target.textContent = target.dataset.label;
+    }, 1800);
+  }
+
+  const abs = (u) => new URL(u, location.origin).href;
+  const pageOf = (el) => {
+    const a = el?.closest('.card')?.querySelector('a.card__title, a.card__media, .card__sub a');
+    return abs(a ? a.getAttribute('href') : location.pathname);
+  };
+
+  function pin(src, text, page) {
+    const u = 'https://www.pinterest.com/pin/create/button/?url=' + encodeURIComponent(page)
+      + '&media=' + encodeURIComponent(abs(src)) + '&description=' + encodeURIComponent(text);
+    window.open(u, 'pin', 'width=760,height=640,noopener');
+  }
+
+  // Instagram не принимает ссылки с сайта: на телефоне отдаём картинку файлом через меню
+  // «Поделиться», и Instagram появляется в списке. На компьютере копируем ссылку.
+  async function toJpeg(src) {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    c.getContext('2d').drawImage(img, 0, 0);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92));
+    return new File([blob], (src.split('/').slice(-2).join('-') || 'nail-design').replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
+  }
+  async function share(src, title, text, page, btn) {
+    try {
+      if (navigator.share) {
+        const file = await toJpeg(src).catch(() => null);
+        if (file && navigator.canShare?.({ files: [file] })) {
+          await navigator.share({ files: [file], title, text: title + ': ' + text + '\n' + page });
+        } else {
+          await navigator.share({ title, text: title + ': ' + text, url: page });
+        }
+        return;
+      }
+      await navigator.clipboard.writeText(page);
+      flash(btn, 'Link copied');
+    } catch (e) {
+      if (e?.name !== 'AbortError') flash(btn, 'Could not share', false);
+    }
+  }
+
   async function copySpec(text, btn) {
     let ok = true;
     try { await navigator.clipboard.writeText(text); }
@@ -65,16 +126,7 @@
       try { ok = document.execCommand('copy'); } catch { ok = false; }
       ta.remove();
     }
-    if (btn) {
-      btn.dataset.copied = ok ? '1' : '0';
-      // Кнопка с текстом меняет подпись, иконка подсвечивается через CSS.
-      if (btn.dataset.label === undefined && btn.textContent.trim()) btn.dataset.label = btn.textContent;
-      if (btn.dataset.label) btn.textContent = ok ? 'Copied ✓' : 'Select the text above to copy';
-      setTimeout(() => {
-        delete btn.dataset.copied;
-        if (btn.dataset.label) btn.textContent = btn.dataset.label;
-      }, 1800);
-    }
+    if (btn) flash(btn, ok ? 'Copied ✓' : 'Select the text to copy', ok);
     // Если буфер недоступен, текст остаётся видимым и выделенным в лайтбоксе.
     if (!ok) {
       const spec = document.getElementById('lb-spec');
@@ -107,6 +159,12 @@
     const copy = e.target.closest('[data-copy]');
     if (copy) { e.preventDefault(); copySpec(copy.dataset.copy, copy); return; }
 
+    const p = e.target.closest('[data-pin]');
+    if (p) { e.preventDefault(); pin(p.dataset.pin, p.dataset.pinText || document.title, pageOf(p)); return; }
+
+    const sh = e.target.closest('[data-share]');
+    if (sh) { e.preventDefault(); share(sh.dataset.share, sh.dataset.shareTitle || document.title, sh.dataset.shareText || '', pageOf(sh), sh); return; }
+
     const lb = e.target.closest('[data-lightbox]');
     if (lb) { e.preventDefault(); openLightbox(lb.dataset.lightbox); return; }
 
@@ -122,6 +180,16 @@
   });
   document.getElementById('lb-copy')?.addEventListener('click', (e) => {
     copySpec(document.getElementById('lb-spec').textContent || '', e.currentTarget);
+  });
+  const lbItem = () => {
+    const card = current && cardOf(current);
+    return card && { src: card.querySelector('img')?.getAttribute('src'), title: card.dataset.title || '', spec: card.dataset.spec || '', page: pageOf(card.querySelector('.card__title') || card) };
+  };
+  document.getElementById('lb-pin')?.addEventListener('click', () => {
+    const it = lbItem(); if (it?.src) pin(it.src, it.title + ': ' + it.spec, it.page);
+  });
+  document.getElementById('lb-share')?.addEventListener('click', (e) => {
+    const it = lbItem(); if (it?.src) share(it.src, it.title, it.spec, it.page, e.currentTarget);
   });
   dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 

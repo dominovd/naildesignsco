@@ -1,7 +1,7 @@
 ---
 /**
- * Фильтры над галереей. Каждый пункт: настоящая ссылка на существующий URL,
- * а не клиентский переключатель: иначе соседние комбинации не попадут в индекс.
+ * Фильтры над галереей. Пункт ведёт на страницу с теми же условиями, а если её нет:
+ * в подборщик /designs/ с сохранёнными условиями. Подпись под пунктом говорит, куда он ведёт.
  */
 const { groups = [], quickLinks = [] } = Astro.props;
 ---
@@ -11,7 +11,7 @@ const { groups = [], quickLinks = [] } = Astro.props;
       <summary>{g.label}: {g.currentLabel}</summary>
       <div class="filter__menu">
         {g.options.map((o) => (
-          <a href={o.href} aria-current={o.current ? 'page' : undefined}>{o.label}</a>
+          <a href={o.href} rel={o.rel} aria-current={o.current ? 'page' : undefined}>{o.label}{o.hint && <span class="filter__hint">{o.hint}</span>}</a>
         ))}
       </div>
     </details>

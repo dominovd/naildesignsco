@@ -29,7 +29,7 @@ export default defineConfig({
       // Utility routes and hubs without a dedicated collection stay out of the index.
       filter: (page) => {
         const path = new URL(page).pathname;
-        return !/\/(saved|search)\/$/.test(path) && !emptyHubPaths.has(path) && !unreadyCollectionPaths.has(path);
+        return !/\/(saved|search|designs)\/$/.test(path) && !emptyHubPaths.has(path) && !unreadyCollectionPaths.has(path);
       },
     }),
   ],

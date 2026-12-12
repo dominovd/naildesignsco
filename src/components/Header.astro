@@ -21,11 +21,13 @@ const items = [...NAV, { label: 'Quiz', href: '/tools/nail-shape-quiz/' }];
         {items.map((i) => <a href={i.href}>{i.label}</a>)}
         <a href="/search/">Search</a>
         <a href="/saved/">Saved Ideas</a>
+        <a href="/for-nail-artists/">For Nail Artists</a>
       </nav>
     </details>
 
     <div class="header-actions">
-      <a class="btn btn--plain" href="/search/" aria-label="Search ideas">Search</a>
+      <a class="btn btn--plain btn--icon" href="/search/" aria-label="Search ideas" title="Search"><Icon name="search" size={18} /></a>
+      <a class="btn btn--solid btn--artists" href="/for-nail-artists/">For nail artists</a>
       <a class="btn" href="/saved/"><Icon name="heart" /> Saved</a>
     </div>
   </div>

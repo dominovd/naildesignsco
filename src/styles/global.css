@@ -195,7 +195,12 @@ button.card__media {
   appearance: none;
 }
 .card__media img { width: 100%; height: 100%; object-fit: cover; }
-.card__body { padding: 9px 10px 10px; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.card__body { padding: 9px 10px 10px; display: grid; gap: 8px; }
+.card__actions { display: flex; align-items: center; gap: 4px; }
+.card__act { border: 1px solid var(--line); background: transparent; border-radius: 999px; height: 28px; min-width: 28px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-size: 11.5px; color: var(--ink-2); cursor: pointer; }
+.card__act:hover { color: var(--accent); border-color: currentColor; }
+.card__act.card__copy { margin-right: auto; }
+.card__act[data-copied='1'] { color: var(--accent); border-color: currentColor; }
 .card__title { font-family: var(--font-display); font-size: 14.5px; line-height: 1.25; }
 .card__sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
 .card a.card__title:hover { color: var(--accent); }
@@ -213,8 +218,6 @@ button.card__media {
 .card__save { position: absolute; top: 8px; right: 8px; z-index: 2; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .icon-btn[aria-pressed='true'] { color: var(--accent); }
 .icon-btn[aria-pressed='true'] svg { fill: currentColor; }
-.card__copy { background: transparent; width: 26px; height: 26px; flex: none; }
-.card__copy[data-copied='1'] { color: var(--accent); }
 #lb-copy[data-copied='1'] { color: var(--accent); }
 #lb-spec { user-select: text; }
 
@@ -445,3 +448,24 @@ dialog.lightbox::backdrop { background: rgba(20, 18, 17, .72); }
 .quiz > button { justify-self: start; }
 
 .step-variants { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 2px; }
+
+.finder { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.finder__field { display: grid; gap: 4px; min-width: 140px; }
+.finder__field select { padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font: inherit; }
+.filter__menu .filter__hint { display: block; font-size: 12px; opacity: .65; }
+.shade-list { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+
+/* Две сетки подряд (между ними раньше стоял рекламный слот): тот же зазор, что внутри сетки. */
+.grid + .grid { margin-top: var(--gap); }
+
+.artist-cta { margin-top: 18px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: var(--radius); font-size: 14px; }
+
+@media (max-width: 639px) {
+  .card__actions { flex-wrap: wrap; }
+  .card__act.card__copy { flex: 1 0 100%; margin-right: 0; }
+}
+.card__act { white-space: nowrap; }
+
+.btn--icon { width: 40px; height: 38px; padding: 0; display: inline-grid; place-items: center; }
+/* На узких экранах кнопка мастеров уходит в меню, чтобы шапка не переносилась. */
+@media (max-width: 1100px) { .btn--artists { display: none; } }

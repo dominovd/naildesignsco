@@ -17,5 +17,7 @@ export const SITE = {
    * Включить обратно, когда подключена рекламная сеть.
    */
   adsEnabled: false,
+  /** Картинка для соцсетей и Pinterest, если у страницы нет своей. */
+  ogImage: '/images/ideas/short-french-tip-nails/01.webp',
   googleSiteVerification: '-CwJ80fccP9ypD5EywaTRx1LyfGiZL366AawPpJZ0Ds',
 };
