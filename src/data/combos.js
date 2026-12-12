@@ -14,6 +14,9 @@
 
 import { COMBOS_WAVE_2 } from './combos-wave-2.js';
 import { COMBOS_TOES } from './combos-toes.js';
+import { COMBOS_WAVE_3 } from './combos-wave-3.js';
+import { existsSync, readdirSync } from 'node:fs';
+import path from 'node:path';
 import { SEO_COLLECTION_CONTENT } from './seo-collections.js';
 
 const STARTER = [
@@ -453,7 +456,17 @@ const STARTER = [
   },
 ];
 
-export const COMBOS = [...STARTER, ...COMBOS_WAVE_2, ...COMBOS_TOES].map((combo) => ({
+// Волна 3 входит в каталог по одной странице, как только у неё есть хотя бы 8 картинок:
+// страница с одной обложкой и плейсхолдерами выглядела бы пустой.
+const MIN_IMAGES = 8;
+const hasCover = (c) => {
+  const dir = path.resolve('public/images/ideas', c.slug);
+  if (!existsSync(path.join(dir, '01.webp'))) return false;
+  return readdirSync(dir).filter((f) => /\.(webp|avif|jpe?g|png)$/i.test(f)).length >= MIN_IMAGES;
+};
+export const WAVE_3_PENDING = COMBOS_WAVE_3.filter((c) => !hasCover(c));
+
+export const COMBOS = [...STARTER, ...COMBOS_WAVE_2, ...COMBOS_TOES, ...COMBOS_WAVE_3.filter(hasCover)].map((combo) => ({
   ...combo,
   ...(SEO_COLLECTION_CONTENT[combo.slug] ?? {}),
 }));

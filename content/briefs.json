@@ -7,12 +7,75 @@
     "Rewrite `metaDescription` (140 to 158 characters) with the keyword near the start and one concrete detail from the page."
   ],
   "_slugs": [
-    "christmas-nails", "cat-eye-nails", "short-french-tip-nails", "summer-french-tip-nails",
-    "chrome-nails", "ombre-nails", "short-square-nails", "white-french-tip-nails",
-    "black-almond-nails", "summer-pink-nails", "short-gel-nails", "red-coffin-nails",
-    "almond-french-tip-nails", "glazed-nude-nails", "wedding-guest-nails"
+    "christmas-nails",
+    "cat-eye-nails",
+    "short-french-tip-nails",
+    "summer-french-tip-nails",
+    "chrome-nails",
+    "ombre-nails",
+    "short-square-nails",
+    "white-french-tip-nails",
+    "black-almond-nails",
+    "summer-pink-nails",
+    "short-gel-nails",
+    "red-coffin-nails",
+    "almond-french-tip-nails",
+    "glazed-nude-nails",
+    "wedding-guest-nails"
   ],
   "short-french-tip-nails": [
     "In `guide`, explain tip width on short nails with numbers from the facts (micro tip 1 to 2 mm) and how square vs round vs almond changes the look."
+  ],
+  "_wave3": [
+    "valentines-day-nail-designs",
+    "pink-french-tip-nails",
+    "black-french-tip-nails",
+    "glitter-french-nails",
+    "matte-black-nails",
+    "lavender-nail-designs",
+    "navy-blue-nail-designs",
+    "sage-green-nail-designs",
+    "short-almond-nail-designs",
+    "short-coffin-nail-designs",
+    "short-round-nail-designs",
+    "plaid-nail-designs"
+  ],
+  "valentines-day-nail-designs": [
+    "This is a new page: also write `answer` (2 sentences, keyword or close variant once, concrete) only if the current one misses the keyword.",
+    "Valentine's Day is February 14. Mention booking the salon a week or two ahead only as advice, no statistics."
+  ],
+  "pink-french-tip-nails": [
+    "This is a new page: also write `answer` (2 sentences, keyword or close variant once, concrete) only if the current one misses the keyword."
+  ],
+  "black-french-tip-nails": [
+    "This is a new page: also write `answer` (2 sentences, keyword or close variant once, concrete) only if the current one misses the keyword."
+  ],
+  "glitter-french-nails": [
+    "This is a new page: also write `answer` (2 sentences, keyword or close variant once, concrete) only if the current one misses the keyword."
+  ],
+  "matte-black-nails": [
+    "This is a new page: also write `answer` (2 sentences, keyword or close variant once, concrete) only if the current one misses the keyword."
+  ],
+  "lavender-nail-designs": [
+    "This is a new page: also write `answer` (2 sentences, keyword or close variant once, concrete) only if the current one misses the keyword."
+  ],
+  "navy-blue-nail-designs": [
+    "This is a new page: also write `answer` (2 sentences, keyword or close variant once, concrete) only if the current one misses the keyword."
+  ],
+  "sage-green-nail-designs": [
+    "This is a new page: also write `answer` (2 sentences, keyword or close variant once, concrete) only if the current one misses the keyword."
+  ],
+  "short-almond-nail-designs": [
+    "This is a new page: also write `answer` (2 sentences, keyword or close variant once, concrete) only if the current one misses the keyword."
+  ],
+  "short-coffin-nail-designs": [
+    "This is a new page: also write `answer` (2 sentences, keyword or close variant once, concrete) only if the current one misses the keyword."
+  ],
+  "short-round-nail-designs": [
+    "This is a new page: also write `answer` (2 sentences, keyword or close variant once, concrete) only if the current one misses the keyword.",
+    "Round is not oval: round follows the fingertip with a fully curved edge; oval is slightly longer and tapers more. Explain the difference in one FAQ."
+  ],
+  "plaid-nail-designs": [
+    "This is a new page: also write `answer` (2 sentences, keyword or close variant once, concrete) only if the current one misses the keyword."
   ]
 }

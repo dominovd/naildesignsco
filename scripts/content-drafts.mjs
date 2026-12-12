@@ -8,6 +8,7 @@
  *
  *   node scripts/content-drafts.mjs                       все slug из briefs._slugs
  *   node scripts/content-drafts.mjs chrome-nails ombre-nails
+ *   node scripts/content-drafts.mjs --set wave3              новые страницы волны 3
  *   DEEPSEEK_MODEL=deepseek-reasoner node scripts/content-drafts.mjs
  *
  * Запускать из корня nail/. Нужен DEEPSEEK_API_KEY в .env (или в окружении). Node 18+.
@@ -38,8 +39,10 @@ const BRIEFS = JSON.parse(read('content/briefs.json'));
 const OUT = path.join(ROOT, 'output/content-drafts');
 fs.mkdirSync(OUT, { recursive: true });
 
-const { allCombos } = await import(path.join(ROOT, 'src/lib/combos.js'));
-const COMBOS = Object.fromEntries(allCombos().map((c) => [c.slug, c]));
+const { allCombos, enrich } = await import(path.join(ROOT, 'src/lib/combos.js'));
+const { WAVE_3_PENDING } = await import(path.join(ROOT, 'src/data/combos.js'));
+// Страницы волны 3 без обложки ещё не в каталоге, но тексты для них готовим заранее.
+const COMBOS = Object.fromEntries([...allCombos(), ...WAVE_3_PENDING.map((c) => enrich(c))].map((c) => [c.slug, c]));
 
 const SYSTEM = `You write English copy for naildesignsco.com, a catalogue of nail design ideas for people choosing their next manicure.
 You get the site facts, keyword rules, one page's current content as JSON, and tasks.
@@ -61,6 +64,7 @@ async function ask(user) {
     try {
       const r = await fetch('https://api.deepseek.com/chat/completions', {
         method: 'POST',
+        signal: AbortSignal.timeout(150000), // зависший запрос не должен останавливать всю партию
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${KEY}` },
         body: JSON.stringify({
           model: MODEL, temperature: 0.4, max_tokens: 6000,
@@ -101,7 +105,8 @@ const countKw = (text, kw) => {
 const BANNED = /\b(stunning|elevate|effortless(ly)?|timeless|must-have|game.?changer|seamless|whether you're|when it comes to|our (experts|nail techs|team)|we tested|by far|by a wide margin|most popular|studies|research shows|\d+%)/i;
 function problems(draft, c) {
   const out = [];
-  const all = JSON.stringify(draft);
+  const { notes, ...copy } = draft; // заметки DeepSeek не проверяем: в них он цитирует исходные данные
+  const all = JSON.stringify(copy);
   if (/[—–]/.test(all)) out.push('dash');
   const b = all.match(BANNED); if (b) out.push(`banned: "${b[0]}"`);
   const md = draft.metaDescription || '';
@@ -118,8 +123,12 @@ function problems(draft, c) {
   return out;
 }
 
-const only = process.argv.slice(2);
-const slugs = only.length ? only : BRIEFS._slugs;
+// --set wave3: список из briefs._wave3 вместо _slugs
+const argv = process.argv.slice(2);
+const si = argv.indexOf('--set');
+const set = si >= 0 ? argv.splice(si, 2)[1] : null;
+const only = argv;
+const slugs = only.length ? only : (set ? BRIEFS[`_${set}`] : BRIEFS._slugs);
 const report = [];
 for (const slug of slugs) {
   const c = COMBOS[slug];

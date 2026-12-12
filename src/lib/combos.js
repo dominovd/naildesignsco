@@ -126,7 +126,12 @@ function buildFilters(combo, all) {
       const page = all.find((c) => c.slug !== combo.slug && clusterOf(c) === clusterOf(combo)
         && Object.entries(want).every(([a, val]) => c.tags[a] === val)
         && Object.keys(c.tags).filter((a) => a !== 'shape' && a !== 'color').every((a) => a in want));
-      if (page) { options.push({ label: v.label, href: `/ideas/${page.slug}/`, hint: shortName(page.h1) }); continue; }
+      // Или страница шире текущих условий, но с выбранным значением (pink french tip для short french + pink).
+      const broader = page ?? all.find((c) => c.slug !== combo.slug && clusterOf(c) === clusterOf(combo)
+        && c.tags[axis.id] === v.slug
+        && Object.entries(c.tags).every(([a, val]) => a === axis.id || want[a] === val)
+        && Object.keys(c.tags).length >= 2);
+      if (broader) { options.push({ label: v.label, href: `/ideas/${broader.slug}/`, hint: shortName(broader.h1) }); continue; }
       // Иначе: подборщик с теми же условиями, если там есть хоть один дизайн.
       if (clusterOf(combo) !== 'hands') continue;
       const n = countMatches(want);
