@@ -208,7 +208,8 @@ button.card__media {
 .card__credit strong { font-weight: 600; color: var(--ink); }
 .credit__links { display: flex; flex-wrap: wrap; align-items: baseline; }
 .credit__links a { color: var(--accent); }
-.credit__links a + a::before { content: '·'; color: var(--muted); margin: 0 6px; }
+.credit__links > * + *::before { content: '·'; color: var(--muted); margin: 0 6px; }
+.credit__handle { color: var(--muted); }
 .card__credit a:hover { text-decoration: underline; }
 .lightbox__body .card__credit { font-size: 13px; }
 /* Портфолио мастера: под фото только техника, без кнопок. */

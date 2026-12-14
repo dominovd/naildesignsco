@@ -33,7 +33,7 @@ const imageLd = combo.gallery
     representativeOfPage: g.slot === 1,
     // Работа мастера: автор и подпись попадают в метаданные картинки в Google Images.
     ...(g.credit && {
-      creator: { '@type': 'Person', name: g.credit.name, url: g.credit.url },
+      creator: { '@type': 'Person', name: g.credit.name, url: new URL(g.credit.profile, site).href, sameAs: g.credit.url },
       creditText: `${g.credit.name} (@${g.credit.handle})`,
       copyrightNotice: `© ${g.credit.name}`,
     }),

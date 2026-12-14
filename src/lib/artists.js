@@ -90,10 +90,8 @@ export function creditOf(a) {
     name: a.name,
     handle: a.handle,
     city: a.city ?? '',
-    url: handleUrl(a),
-    urlKind: a.instagram ? 'instagram' : 'booking',
-    booking: a.instagram && a.booking ? a.booking : null,
-    profile: isProfilePublic(a) || a.demo ? profileHref(a) : null,
+    url: handleUrl(a),            // только для разметки (sameAs); под фото внешних ссылок нет
+    profile: profileHref(a),      // страница мастера собирается для всех live-мастеров
   };
 }
 

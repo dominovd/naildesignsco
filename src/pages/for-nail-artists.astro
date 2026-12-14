@@ -20,7 +20,7 @@ const body = [
   'Name:',
   'Instagram or TikTok:',
   'City / country:',
-  'Booking link (shown under your photos):',
+  'Booking link (shown on your artist page):',
   '',
   'Photos: attach them or paste links. Natural light, the whole hand in frame, no heavy filters.',
   'Which designs are they (for example: short white french tip, almond chrome):',
@@ -31,7 +31,7 @@ const mailto = `mailto:${inbox}?subject=${encodeURIComponent(subject)}&body=${en
 ---
 <BaseLayout
   title="For Nail Artists: Get Your Work Featured | Nail Designs"
-  description="Send photos of your nail work. We feature them on the matching design pages with your name and a link to your Instagram or booking page."
+  description="Send photos of your nail work. We feature them on the matching design pages with your name and a link to your artist page."
 >
   <div class="wrap">
     <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'For nail artists', href: '/for-nail-artists/' }]} />
@@ -63,7 +63,7 @@ const mailto = `mailto:${inbox}?subject=${encodeURIComponent(subject)}&body=${en
       <div>
         <h2>What you get</h2>
         <ul>
-          <li>Your name and @handle under every photo of yours, linked to your Instagram or booking page.</li>
+          <li>Your name and @handle under every photo of yours, linked to your artist page.</li>
           <li>Your own artist page with all your featured work, where you work and how to book.</li>
           <li>Your name saved as the photo credit in the image data that Google Images reads.</li>
           <li>Your photos next to the exact search people type, such as "short french tip nails".</li>

@@ -71,7 +71,7 @@ const profileLd = {
     contentUrl: new URL(g.src, site).href,
     name: g.title,
     caption: g.alt,
-    creator: { '@type': 'Person', name: artist.name, url: g.credit.url },
+    creator: { '@type': 'Person', name: artist.name, url: new URL(g.credit.profile, site).href, sameAs: g.credit.url },
     creditText: `${artist.name} (@${artist.handle})`,
     copyrightNotice: `© ${artist.name}`,
   })),

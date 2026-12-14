@@ -25,8 +25,7 @@ const pinText = `${item.title}: ${item.spec}${credit ? `. Nail art by @${credit.
 ---
 <article class:list={['card', minimal && 'card--minimal']} data-idea-id={item.id} data-spec={item.spec} data-title={item.title}
          data-credit-name={credit?.name} data-credit-handle={credit?.handle} data-credit-city={credit?.city || undefined}
-         data-credit-url={credit?.url} data-credit-kind={credit?.urlKind} data-credit-booking={credit?.booking ?? undefined}
-         data-credit-profile={credit?.profile ?? undefined} data-credit-artist={credit?.artist}>
+         data-credit-profile={credit?.profile} data-credit-artist={credit?.artist}>
   <button class="icon-btn card__save" type="button" data-save={item.id}
           aria-pressed="false" aria-label={`Save ${item.title}`}>
     <Icon name="heart" />
