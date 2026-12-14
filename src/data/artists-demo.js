@@ -41,11 +41,13 @@ export const ARTISTS_DEMO = SETS.map((set, i) => ({
   name: `Demo Artist ${i + 1}`,
   handle: `demo.artist.${i + 1}`,
   instagram: OWN_INSTAGRAM,
-  booking: i % 2 === 0 ? '/contact/' : undefined,
+  booking: i === 1 || i === 3 ? undefined : '/contact/',
   city: CITIES[i][0],
   country: CITIES[i][1],
   specialties: SPECIALTIES[i],
   note: i % 2 === 0 ? 'Demo note: a short line in the artist\'s own words about how they work.' : undefined,
+  // Аватар у половины демо-мастеров, чтобы были видны оба варианта.
+  avatarSrc: i % 2 === 0 ? `/images/ideas/${set[0][0]}/01.webp` : undefined,
   consent: { date: '2026-12-15', channel: 'demo', scope: 'demo data, not a real person' },
   photos: set.map(([page, n]) => demoPhoto(page, n, `Demo Photo ${n} for ${page.replace(/-/g, ' ')}`, `demo spec, ${page.replace(/-nail(s|-designs)?$/, '').replace(/-/g, ' ')}`)),
 }));

@@ -4,9 +4,10 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import IdeaCard from '../../components/IdeaCard.astro';
 import {
   liveArtists, isProfilePublic, catalogOpen, photoItem, pagesOf, profileHref, placeOf, facetsOf, catalogHref,
-  countryName, ARTISTS_DEMO_MODE,
+  countryName, avatarOf, ARTISTS_DEMO_MODE,
 } from '../../lib/artists.js';
 import { shortName } from '../../lib/combos.js';
+import { SITE } from '../../data/site.js';
 
 /**
  * Страница мастера. Собирается целиком из данных artists.js, без написанного руками
@@ -32,10 +33,19 @@ const specialties = (artist.specialties ?? []).map((label, i) => ({
   label, href: linkable ? catalogHref({ specialty: f.specialties[i] }) : null,
 }));
 const indexable = isProfilePublic(artist);
-const links = [
-  artist.instagram && { label: `Instagram @${artist.handle}`, href: artist.instagram },
-  artist.booking && { label: 'Book an appointment', href: artist.booking },
-].filter(Boolean);
+// Главное действие: запись. Если ссылки на запись нет, записываются через директ,
+// и кнопка так и называется. Instagram при наличии записи: второстепенная.
+const actions = artist.booking
+  ? [
+      { label: 'Book an appointment', href: artist.booking, out: 'booking', primary: true },
+      artist.instagram && { label: `Instagram @${artist.handle}`, href: artist.instagram, out: 'instagram' },
+    ].filter(Boolean)
+  : [{ label: 'Message on Instagram to book', href: artist.instagram, out: 'instagram', primary: true }];
+const avatar = avatarOf(artist);
+
+// Исправление или удаление: письмо на тот же ящик, что в шаблоне для мастеров.
+const fixMail = `mailto:hello@${SITE.domain}?subject=${encodeURIComponent(`Profile correction: ${artist.name} (@${artist.handle})`)}&body=${encodeURIComponent(
+  `Page: ${new URL(profileHref(artist), site).href}\n\nWhat should be corrected or removed:\n`)}`;
 
 const crumbs = [
   { label: 'Home', href: '/' },
@@ -76,19 +86,19 @@ const description = `Nail designs by ${artist.name}${place ? `, ${place}` : ''}:
   <div class="wrap">
     <Breadcrumbs crumbs={crumbs} />
 
-    <header class="section artist-hero" style="margin-top:0">
-      <h1>{artist.name}</h1>
-      <p class="lede">
-        Nail artist
-        {place && (
-          <>
-            {' in '}
+    <header class="artist-hero">
+      <div class="artist-hero__id">
+        {avatar && <img class="artist-hero__avatar" src={avatar} alt="" width="64" height="64" />}
+        <div>
+          <h1>{artist.name}</h1>
+          <p class="artist-hero__meta">
             {artist.city && (linkable ? <a href={catalogHref({ country: f.country, city: f.city })}>{artist.city}</a> : artist.city)}
             {artist.city && artist.country && ', '}
             {artist.country && (linkable ? <a href={catalogHref({ country: f.country })}>{countryName(artist.country)}</a> : countryName(artist.country))}
-          </>
-        )}. {items.length} {items.length === 1 ? 'design' : 'designs'} featured on Nail Designs.
-      </p>
+            {place && ' · '}{items.length} {items.length === 1 ? 'design' : 'designs'} on Nail Designs
+          </p>
+        </div>
+      </div>
       {specialties.length > 0 && (
         <div class="chips" aria-label="Specialties">
           {specialties.map((sp) => sp.href
@@ -96,21 +106,19 @@ const description = `Nail designs by ${artist.name}${place ? `, ${place}` : ''}:
             : <span class="tag">{sp.label}</span>)}
         </div>
       )}
-      {artist.note && <blockquote class="artist-note">{artist.note}</blockquote>}
+      {artist.note && <p class="artist-note">{artist.note}</p>}
       <p class="artist-links">
-        {links.map((l, i) => (
-          <a class={i === 0 ? 'btn btn--solid' : 'btn btn--plain'} href={l.href} target="_blank" rel="noopener">{l.label}</a>
+        {actions.map((l) => (
+          <a class={l.primary ? 'btn btn--solid' : 'btn btn--plain'} href={l.href} target="_blank" rel="noopener"
+             data-out={l.out} data-artist={artist.slug}>{l.label}</a>
         ))}
       </p>
     </header>
 
-    <section class="section">
-      <h2>Featured work</h2>
+    <section class="section artist-work">
+      <h2 class="visually-hidden">Featured work</h2>
       <div class="grid">
-        {items.map((g, i) => {
-          const c = pages.find((x) => x.slug === g.page);
-          return <IdeaCard item={g} eager={i === 0} hideCredit from={c && { href: `/ideas/${c.slug}/`, label: `${shortName(c.h1)} Nails` }} />;
-        })}
+        {items.map((g, i) => <IdeaCard item={g} eager={i === 0} hideCredit minimal />)}
       </div>
     </section>
 
@@ -120,6 +128,10 @@ const description = `Nail designs by ${artist.name}${place ? `, ${place}` : ''}:
         {pages.map((c) => <a href={`/ideas/${c.slug}/`}>{shortName(c.h1)} Nails</a>)}
       </div>
     </section>
+
+    <p class="small muted artist-fix">
+      Is this your profile? <a href={fixMail}>Request a correction or removal</a>. We reply within 48 hours.
+    </p>
 
     <p class="artist-cta">
       Nail artist? <a href="/for-nail-artists/">Send your work</a> and we feature it with your name and booking link.

@@ -1,0 +1,19 @@
+---
+/**
+ * Подпись мастера под фото: «Nail art by Имя · Город», ниже ссылки.
+ * Имя видно всегда, без зависимости от кнопок. View artist: только если страница мастера
+ * открыта. @handle ведёт на Instagram или запись, как обещано на /for-nail-artists/.
+ * Book: отдельной ссылкой, если у мастера есть и Instagram, и запись.
+ * data-out и data-artist: для учёта переходов (SiteScripts → ndTrack).
+ * Та же разметка повторена в JS лайтбокса и подборщика: менять в трёх местах сразу.
+ */
+const { credit } = Astro.props;
+---
+<div class="card__credit">
+  <span class="credit__who">Nail art by <strong>{credit.name}</strong>{credit.city && <> · {credit.city}</>}</span>
+  <span class="credit__links">
+    {credit.profile && <a href={credit.profile}>View artist</a>}
+    <a href={credit.url} target="_blank" rel="noopener" data-out={credit.urlKind} data-artist={credit.artist}>@{credit.handle}</a>
+    {credit.booking && <a href={credit.booking} target="_blank" rel="noopener" data-out="booking" data-artist={credit.artist}>Book</a>}
+  </span>
+</div>

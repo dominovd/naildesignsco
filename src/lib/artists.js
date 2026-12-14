@@ -37,6 +37,8 @@ function validate(list) {
       fail('нет записи о согласии: consent { date: YYYY-MM-DD, channel, scope }');
     }
     if (!Array.isArray(a.photos) || a.photos.length === 0) fail('нет ни одного фото');
+    if (a.avatarSrc && !a.demo) fail('avatarSrc допустимо только у демо-записей, у реального мастера нужен avatar (имя файла)');
+    if (a.avatar && !fs.existsSync(path.join(IMAGES, 'artists', a.slug, a.avatar))) fail(`аватар не найден (/images/artists/${a.slug}/${a.avatar})`);
     for (const p of a.photos) {
       const pw = `фото ${p.file ?? p.src ?? '?'}`;
       if (!p.page || !comboSlugs.has(p.page)) fail(`${pw}: page «${p.page}» не найдена среди коллекций`);
@@ -74,13 +76,23 @@ export const profileHref = (a) => `/artists/${a.slug}/`;
 /** Куда ведёт @handle под фото: Instagram, если есть, иначе запись. Так обещано на /for-nail-artists/. */
 export const handleUrl = (a) => a.instagram ?? a.booking;
 
-/** Подпись под фото. profile: ссылка на страницу мастера, только если она открыта. */
+/** Аватар мастера, если он дал фото. Необязательно. */
+export const avatarOf = (a) => (a.demo && a.avatarSrc) || (a.avatar ? `/images/artists/${a.slug}/${a.avatar}` : null);
+
+/**
+ * Подпись под фото: имя, город, ссылка на страницу мастера (только если она открыта),
+ * @handle на Instagram или запись (так обещано на /for-nail-artists/), отдельно Book,
+ * если мастер дал ссылку на запись.
+ */
 export function creditOf(a) {
   return {
     artist: a.slug,
     name: a.name,
     handle: a.handle,
+    city: a.city ?? '',
     url: handleUrl(a),
+    urlKind: a.instagram ? 'instagram' : 'booking',
+    booking: a.instagram && a.booking ? a.booking : null,
     profile: isProfilePublic(a) || a.demo ? profileHref(a) : null,
   };
 }

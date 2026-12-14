@@ -150,22 +150,47 @@
     document.getElementById('lb-title').textContent = card.dataset.title || '';
     document.getElementById('lb-spec').textContent = card.dataset.spec || '';
     // Подпись мастера в лайтбоксе: фото смотрят крупно именно здесь, кредит должен быть рядом.
+    // Разметка та же, что в ArtistCredit.astro.
     const credit = document.getElementById('lb-credit');
-    if (credit) {
+    if (credit) credit.replaceChildren(), credit.className = 'card__credit', credit.hidden = !card.dataset.creditHandle;
+    if (credit && card.dataset.creditHandle) {
       const d = card.dataset;
-      credit.hidden = !d.creditHandle;
-      credit.textContent = '';
-      if (d.creditHandle) {
-        credit.append('Nail art by ');
-        const who = d.creditProfile ? Object.assign(document.createElement('a'), { href: d.creditProfile }) : document.createElement('span');
-        who.textContent = d.creditName || ''; credit.append(who, ' · ');
-        const ig = Object.assign(document.createElement('a'), { href: d.creditUrl, target: '_blank', rel: 'noopener' });
-        ig.textContent = '@' + d.creditHandle; credit.append(ig);
-      }
+      const el = (tag, props, text) => Object.assign(document.createElement(tag), props, text != null ? { textContent: text } : {});
+      const out = (href, kind, text) => { const a = el('a', { href, target: '_blank', rel: 'noopener' }, text); a.dataset.out = kind; a.dataset.artist = d.creditArtist || ''; return a; };
+      const who = el('span', { className: 'credit__who' }); who.append('Nail art by ', el('strong', {}, d.creditName || ''), d.creditCity ? ' · ' + d.creditCity : '');
+      const links = el('span', { className: 'credit__links' });
+      if (d.creditProfile) links.append(el('a', { href: d.creditProfile }, 'View artist'));
+      links.append(out(d.creditUrl, d.creditKind || 'instagram', '@' + d.creditHandle));
+      if (d.creditBooking) links.append(out(d.creditBooking, 'booking', 'Book'));
+      credit.append(who, links);
     }
     document.getElementById('lb-save').textContent = read()[id] ? 'Saved' : 'Save';
     dlg.showModal();
   }
+
+  /**
+   * Учёт переходов к мастерам. Событие уходит в тот инструмент, который подключён:
+   * Vercel Web Analytics (custom events только на тарифе Pro, до 2 свойств), GA4 или Plausible.
+   * Имя: book_click или instagram_click. Свойства: artist (slug) и src (откуда клик:
+   * article, profile, catalog, finder, listing). Это переходы по ссылкам, не записи.
+   */
+  const srcOf = () => {
+    const p = location.pathname;
+    if (/^\/artists\/[^/]+\/$/.test(p)) return 'profile';
+    if (p === '/artists/') return 'catalog';
+    if (p.startsWith('/ideas/') && p !== '/ideas/') return 'article';
+    if (p.startsWith('/designs/')) return 'finder';
+    return 'listing';
+  };
+  window.ndTrack = (name, data) => {
+    try { window.va?.('event', { name, data }); } catch {}
+    try { window.gtag?.('event', name, data); } catch {}
+    try { window.plausible?.(name, { props: data }); } catch {}
+  };
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-out]');
+    if (a) window.ndTrack(a.dataset.out === 'booking' ? 'book_click' : 'instagram_click', { artist: a.dataset.artist || '', src: srcOf() });
+  }, true);
 
   document.addEventListener('click', (e) => {
     const save = e.target.closest('[data-save]');

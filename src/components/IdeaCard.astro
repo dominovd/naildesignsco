@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import CardMedia from './CardMedia.astro';
+import ArtistCredit from './ArtistCredit.astro';
 /**
  * Карточка идеи. Пропорция всегда 3:4 (--card-ratio): место резервируется
  * через aspect-ratio, поэтому подгрузка картинки не двигает layout.
@@ -17,13 +18,15 @@ const {
   compact = false,
   hideCredit = false, // на странице самого мастера подпись под каждым фото лишняя
   from,               // { href, label }: строка «From <коллекция>» под названием
+  minimal = false,    // портфолио мастера: подпись = техника, без кнопок Copy/Pin/Share
 } = Astro.props;
 const credit = item.credit;
 const pinText = `${item.title}: ${item.spec}${credit ? `. Nail art by @${credit.handle}` : ''}`;
 ---
-<article class="card" data-idea-id={item.id} data-spec={item.spec} data-title={item.title}
-         data-credit-name={credit?.name} data-credit-handle={credit?.handle}
-         data-credit-url={credit?.url} data-credit-profile={credit?.profile ?? undefined}>
+<article class:list={['card', minimal && 'card--minimal']} data-idea-id={item.id} data-spec={item.spec} data-title={item.title}
+         data-credit-name={credit?.name} data-credit-handle={credit?.handle} data-credit-city={credit?.city || undefined}
+         data-credit-url={credit?.url} data-credit-kind={credit?.urlKind} data-credit-booking={credit?.booking ?? undefined}
+         data-credit-profile={credit?.profile ?? undefined} data-credit-artist={credit?.artist}>
   <button class="icon-btn card__save" type="button" data-save={item.id}
           aria-pressed="false" aria-label={`Save ${item.title}`}>
     <Icon name="heart" />
@@ -38,18 +41,14 @@ const pinText = `${item.title}: ${item.spec}${credit ? `. Nail art by @${credit.
   )}
 
   <div class="card__body">
-    {href
-      ? <a class="card__title" href={href}>{item.title}</a>
-      : <span class="card__title">{item.title}</span>}
+    {minimal
+      ? <span class="card__spec">{item.spec}</span>
+      : href
+        ? <a class="card__title" href={href}>{item.title}</a>
+        : <span class="card__title">{item.title}</span>}
     {from && <div class="card__sub">From <a href={from.href}>{from.label}</a></div>}
-    {credit && !hideCredit && (
-      <div class="card__credit">
-        Nail art by{' '}{credit.profile ? <a href={credit.profile}>{credit.name}</a> : credit.name}{' '}
-        <span aria-hidden="true">·</span>{' '}
-        <a href={credit.url} target="_blank" rel="noopener">@{credit.handle}</a>
-      </div>
-    )}
-    {!compact && item.src && (
+    {credit && !hideCredit && <ArtistCredit credit={credit} />}
+    {!compact && !minimal && item.src && (
       <div class="card__actions">
         <button class="card__act card__copy" type="button" data-copy={item.spec}
                 title="Copies a short description of this design to show or send to your nail tech">
