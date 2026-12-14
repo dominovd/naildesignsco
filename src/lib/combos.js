@@ -3,6 +3,7 @@ import { CONTENT_OVERRIDES } from '../data/content-overrides.js';
 import { AXES, AXIS_BY_ID, axisValue, hubHref } from '../data/taxonomy.js';
 import { scanImageDir, toneForSlot } from './images.js';
 import { FINDER_AXES, countMatches, finderHref } from './designs.js';
+import { artistItemsForCombo } from './artists.js';
 
 /** Порядок осей в хлебных крошках: от самого широкого к самому узкому. */
 const CRUMB_ORDER = ['length', 'occasion', 'season', 'technique', 'color', 'shape'];
@@ -168,7 +169,7 @@ const clusterOf = (c) => c.cluster ?? 'hands';
  * выбивает с главной готовые карточки и заменяет их плейсхолдерами.
  * Порядок восстанавливается сам, как только файлы появляются в папке.
  */
-const hasCover = (c) => Boolean(scanImageDir(`ideas/${c.slug}`)[0]);
+const hasCover = (c) => Boolean(scanImageDir(`ideas/${c.slug}`)[0]) || artistItemsForCombo(c.slug).length > 0;
 
 /** Сравнение для витрин: сначала с обложкой, потом featured, потом по объёму. */
 export const byReadiness = (a, b) =>
@@ -223,7 +224,9 @@ export function buildGallery(combo) {
   const files = scanImageDir(dir);
   const variants = buildVariants(combo);
   const visibleVariants = files.length ? variants.slice(0, files.length) : variants;
-  return visibleVariants.map((v, i) => ({
+  // id привязан к номеру файла, а не к позиции в галерее: когда работы мастеров
+  // встают в начало, сохранённые пользователем карточки не съезжают на чужие.
+  const own = visibleVariants.map((v, i) => ({
     id: `${combo.slug}-${i + 1}`,
     title: v.title,
     spec: v.spec,
@@ -233,6 +236,13 @@ export function buildGallery(combo) {
     slot: i + 1,
     dir,
   }));
+  const featured = artistItemsForCombo(combo.slug);
+  if (!featured.length) return own;
+  // Работы мастеров первыми, первая из них становится обложкой страницы.
+  // Сгенерированные кадры добирают галерею до стандартных 12 и уходят в хвост.
+  const taken = new Set(featured.map((g) => g.src));
+  const fill = own.filter((g) => !taken.has(g.src)).slice(0, Math.max(0, GALLERY_SIZE - featured.length));
+  return [...featured, ...fill].map((g, i) => ({ ...g, dir, slot: i + 1 }));
 }
 
 function defaultSteps(combo) {

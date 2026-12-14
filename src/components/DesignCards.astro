@@ -16,15 +16,18 @@ import Icon from './Icon.astro';
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const icon = (id) => document.getElementById(id)?.innerHTML ?? '';
     const card = (d) =>
-      '<article class="card" data-idea-id="' + esc(d.i) + '" data-spec="' + esc(d.s) + '" data-title="' + esc(d.t) + '">' +
+      '<article class="card" data-idea-id="' + esc(d.i) + '" data-spec="' + esc(d.s) + '" data-title="' + esc(d.t) + '"' +
+      (d.a ? ' data-credit-name="' + esc(d.a.n) + '" data-credit-handle="' + esc(d.a.h) + '" data-credit-url="' + esc(d.a.u) + '"' + (d.a.pr ? ' data-credit-profile="' + esc(d.a.pr) + '"' : '') : '') + '>' +
       '<button class="icon-btn card__save" type="button" data-save="' + esc(d.i) + '" aria-pressed="false" aria-label="Save ' + esc(d.t) + '">' + icon('ico-heart') + '</button>' +
       '<button class="card__media" type="button" data-lightbox="' + esc(d.i) + '" aria-label="Open ' + esc(d.t) + '">' +
       '<img src="' + esc(d.src) + '" alt="' + esc(d.t + ': ' + d.s) + '" width="600" height="800" loading="lazy" decoding="async"></button>' +
       '<div class="card__body"><span class="card__title">' + esc(d.t) + '</span>' +
       '<div class="card__sub">From <a href="' + esc(d.p) + '">' + esc(d.pn) + '</a></div>' +
+      (d.a ? '<div class="card__credit">Nail art by ' + (d.a.pr ? '<a href="' + esc(d.a.pr) + '">' + esc(d.a.n) + '</a>' : esc(d.a.n)) +
+        ' <span aria-hidden="true">·</span> <a href="' + esc(d.a.u) + '" target="_blank" rel="noopener">@' + esc(d.a.h) + '</a></div>' : '') +
       '<div class="card__actions">' +
       '<button class="card__act card__copy" type="button" data-copy="' + esc(d.s) + '" title="Copies a short description of this design to show or send to your nail tech">' + icon('ico-copy') + '<span class="act-label">Copy for salon</span></button>' +
-      '<button class="card__act" type="button" data-pin="' + esc(d.src) + '" data-pin-text="' + esc(d.t + ': ' + d.s) + '" aria-label="Save to Pinterest" title="Save to Pinterest">Pin</button>' +
+      '<button class="card__act" type="button" data-pin="' + esc(d.src) + '" data-pin-text="' + esc(d.t + ': ' + d.s + (d.a ? '. Nail art by @' + d.a.h : '')) + '" aria-label="Save to Pinterest" title="Save to Pinterest">Pin</button>' +
       '<button class="card__act" type="button" data-share="' + esc(d.src) + '" data-share-title="' + esc(d.t) + '" data-share-text="' + esc(d.s) + '" aria-label="Share" title="Share: Instagram, messages and other apps">' + icon('ico-share') + '</button>' +
       '</div>' +
       '</div></article>';

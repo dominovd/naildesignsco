@@ -89,7 +89,7 @@ const itemListLd = {
       <div class="grid" style="margin-top:14px">
         {featured.slice(0, 8).map((c, i) => (
           <IdeaCard
-            item={{ id: `home-${c.slug}`, title: c.h1, spec: c.gallery[0].spec, src: c.gallery[0].src, alt: c.gallery[0].alt, tone: c.gallery[0].tone, slot: 1 }}
+            item={{ id: `home-${c.slug}`, title: c.h1, spec: c.gallery[0].spec, src: c.gallery[0].src, alt: c.gallery[0].alt, tone: c.gallery[0].tone, slot: 1, credit: c.gallery[0].credit }}
             href={c.href}
             eager={i === 0}
           />
@@ -101,7 +101,7 @@ const itemListLd = {
       <div class="grid">
         {featured.slice(8, 16).map((c) => (
           <IdeaCard
-            item={{ id: `home-${c.slug}`, title: c.h1, spec: c.gallery[0].spec, src: c.gallery[0].src, alt: c.gallery[0].alt, tone: c.gallery[0].tone, slot: 1 }}
+            item={{ id: `home-${c.slug}`, title: c.h1, spec: c.gallery[0].spec, src: c.gallery[0].src, alt: c.gallery[0].alt, tone: c.gallery[0].tone, slot: 1, credit: c.gallery[0].credit }}
             href={c.href}
           />
         ))}

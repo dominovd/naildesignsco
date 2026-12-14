@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import IdeaCard from '../../components/IdeaCard.astro';
+import {
+  liveArtists, isProfilePublic, catalogOpen, photoItem, pagesOf, profileHref, ARTISTS_DEMO_MODE,
+} from '../../lib/artists.js';
+import { shortName } from '../../lib/combos.js';
+
+/**
+ * Страница мастера. Собирается целиком из данных artists.js, без написанного руками
+ * текста: портфолио его работ на сайте, город, специализации, ссылки, коллекции.
+ * Пока работ меньше порога: noindex и вне sitemap (визитка на 1–2 фото это тонкая страница),
+ * но страница уже доступна по адресу, чтобы мастер мог её посмотреть.
+ */
+export function getStaticPaths() {
+  return liveArtists().map((a) => ({ params: { slug: a.slug }, props: { slug: a.slug } }));
+}
+
+const { slug } = Astro.props;
+const artist = liveArtists().find((a) => a.slug === slug);
+const site = Astro.site?.origin ?? 'https://naildesignsco.com';
+const items = artist.photos.map((p) => photoItem(artist, p));
+const pages = pagesOf(artist);
+const place = [artist.city, artist.country].filter(Boolean).join(', ');
+const indexable = isProfilePublic(artist);
+const links = [
+  artist.instagram && { label: `Instagram @${artist.handle}`, href: artist.instagram },
+  artist.booking && { label: 'Book an appointment', href: artist.booking },
+].filter(Boolean);
+
+const crumbs = [
+  { label: 'Home', href: '/' },
+  catalogOpen() ? { label: 'Nail Artists', href: '/artists/' } : { label: 'For Nail Artists', href: '/for-nail-artists/' },
+  { label: artist.name, href: profileHref(artist) },
+];
+
+const profileLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: new URL(profileHref(artist), site).href,
+  mainEntity: {
+    '@type': 'Person',
+    name: artist.name,
+    alternateName: `@${artist.handle}`,
+    jobTitle: 'Nail artist',
+    ...(place && { homeLocation: { '@type': 'Place', name: place } }),
+    ...(artist.specialties?.length && { knowsAbout: artist.specialties }),
+    sameAs: [artist.instagram, artist.booking].filter(Boolean),
+  },
+  hasPart: items.map((g) => ({
+    '@type': 'ImageObject',
+    contentUrl: new URL(g.src, site).href,
+    name: g.title,
+    caption: g.alt,
+    creator: { '@type': 'Person', name: artist.name, url: g.credit.url },
+    creditText: `${artist.name} (@${artist.handle})`,
+    copyrightNotice: `© ${artist.name}`,
+  })),
+};
+
+const title = `${artist.name} (@${artist.handle}) | Nail Artist${artist.city ? ` in ${artist.city}` : ''}`;
+const description = `Nail designs by ${artist.name}${place ? `, ${place}` : ''}: ${items.length} featured ${items.length === 1 ? 'look' : 'looks'}${
+  artist.specialties?.length ? ` including ${artist.specialties.slice(0, 3).join(', ').toLowerCase()}` : ''}. See the work and book directly.`;
+---
+<BaseLayout title={title} description={description} preloadImage={items[0]?.src}
+            noindex={!indexable || ARTISTS_DEMO_MODE} jsonLd={[profileLd]}>
+  <div class="wrap">
+    <Breadcrumbs crumbs={crumbs} />
+
+    <header class="section artist-hero" style="margin-top:0">
+      <h1>{artist.name}</h1>
+      <p class="lede">
+        Nail artist{place && ` in ${place}`}. {items.length} {items.length === 1 ? 'design' : 'designs'} featured on Nail Designs.
+      </p>
+      {artist.specialties?.length > 0 && (
+        <div class="chips" aria-label="Specialties">
+          {artist.specialties.map((s) => <span class="chip">{s}</span>)}
+        </div>
+      )}
+      {artist.note && <blockquote class="artist-note">{artist.note}</blockquote>}
+      <p class="artist-links">
+        {links.map((l, i) => (
+          <a class={i === 0 ? 'btn btn--solid' : 'btn btn--plain'} href={l.href} target="_blank" rel="noopener">{l.label}</a>
+        ))}
+      </p>
+    </header>
+
+    <section class="section">
+      <h2>Featured work</h2>
+      <div class="grid">
+        {items.map((g, i) => {
+          const c = pages.find((x) => x.slug === g.page);
+          return <IdeaCard item={g} eager={i === 0} hideCredit from={c && { href: `/ideas/${c.slug}/`, label: `${shortName(c.h1)} Nails` }} />;
+        })}
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Featured on</h2>
+      <div class="linkrow">
+        {pages.map((c) => <a href={`/ideas/${c.slug}/`}>{shortName(c.h1)} Nails</a>)}
+      </div>
+    </section>
+
+    <p class="artist-cta">
+      Nail artist? <a href="/for-nail-artists/">Send your work</a> and we feature it with your name and booking link.
+    </p>
+  </div>
+</BaseLayout>

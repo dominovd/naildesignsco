@@ -59,6 +59,7 @@ export function designIndex() {
     .filter((c) => (c.cluster ?? 'hands') === 'hands')
     .flatMap((c) => buildGallery(c).filter((g) => g.src).map((g) => ({
       id: g.id, title: g.title, spec: g.spec, src: g.src, page: `/ideas/${c.slug}/`, pageName: `${shortName(c.h1)} Nails`,
+      credit: g.credit ?? null,
       f: facetsOf(g, c),
     })));
   return cache;

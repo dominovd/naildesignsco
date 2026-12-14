@@ -4,6 +4,7 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { AXES, hubHref } from '../data/taxonomy.js';
 import { allCombos } from '../lib/combos.js';
 import { SITE } from '../data/site.js';
+import { catalogOpen } from '../lib/artists.js';
 
 /**
  * HTML-карта сайта.
@@ -36,6 +37,7 @@ const sections = [
     links: [
       { label: 'About', href: '/about/' },
       { label: 'Contact', href: '/contact/' },
+      ...(catalogOpen() ? [{ label: 'Featured nail artists', href: '/artists/' }] : []),
       { label: 'Privacy policy', href: '/privacy/' },
       { label: 'Terms of use', href: '/terms/' },
       { label: 'XML sitemap', href: '/sitemap-index.xml' },

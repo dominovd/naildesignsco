@@ -1,0 +1,21 @@
+---
+/**
+ * Плитка мастера: обложка из первой работы, имя, город, число работ на сайте.
+ * Используется в каталоге /artists/ и в блоке «Featured artists» на /for-nail-artists/.
+ */
+import { photoItem, profileHref } from '../lib/artists.js';
+const { artist, eager = false } = Astro.props;
+const cover = photoItem(artist, artist.photos[0]);
+const place = [artist.city, artist.country].filter(Boolean).join(', ');
+const n = artist.photos.length;
+---
+<a class="card artist-tile" href={profileHref(artist)}>
+  <span class="card__media">
+    <img src={cover.src} alt={`Nail art by ${artist.name}`} width="600" height="800"
+         loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  </span>
+  <span class="card__body">
+    <span class="card__title">{artist.name}</span>
+    <span class="card__sub">@{artist.handle}{place && ` · ${place}`} · {n} {n === 1 ? 'design' : 'designs'}</span>
+  </span>
+</a>

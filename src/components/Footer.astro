@@ -3,6 +3,8 @@ import { AXES } from '../data/taxonomy.js';
 import Brand from './Brand.astro';
 import SocialLinks from './SocialLinks.astro';
 import { SITE } from '../data/site.js';
+import { catalogOpen } from '../lib/artists.js';
+const showArtists = catalogOpen();
 const year = new Date().getFullYear();
 const explore = AXES.map((a) => ({ label: a.navLabel, href: a.navHref ?? `/${a.slug}/` }));
 ---
@@ -41,6 +43,7 @@ const explore = AXES.map((a) => ({ label: a.navLabel, href: a.navHref ?? `/${a.s
         <ul>
           <li><a href="/about/">Our Story</a></li>
           <li><a href="/about/#how-it-works">How It Works</a></li>
+          {showArtists && <li><a href="/artists/">Featured Artists</a></li>}
           <li><a href="/for-nail-artists/">For Nail Artists</a></li>
           <li><a href="/contact/">Contact Us</a></li>
           <li><a href="/sitemap/">Sitemap</a></li>

@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ArtistTile from '../../components/ArtistTile.astro';
+import {
+  liveArtists, catalogArtists, catalogOpen, profileHref, CATALOG_MIN_ARTISTS, ARTISTS_DEMO_MODE,
+} from '../../lib/artists.js';
+
+/**
+ * Каталог мастеров. Собирается всегда, но пока мастеров с открытыми страницами меньше
+ * CATALOG_MIN_ARTISTS, он закрыт от индекса, не попадает в sitemap и на него нет ссылок:
+ * полупустая витрина работает против аутрича. До порога страница полезна только вам,
+ * как список всех подключённых мастеров.
+ */
+const open = catalogOpen();
+const shown = open ? catalogArtists() : liveArtists();
+const site = Astro.site?.origin ?? 'https://naildesignsco.com';
+
+const listLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Nail Artists',
+  url: new URL('/artists/', site).href,
+  hasPart: shown.map((a) => ({ '@type': 'ProfilePage', url: new URL(profileHref(a), site).href, name: a.name })),
+};
+---
+<BaseLayout
+  title="Nail Artists Featured on Nail Designs"
+  description="Independent nail artists whose work is featured on our design pages. See their designs, where they work, and book directly."
+  noindex={!open || ARTISTS_DEMO_MODE}
+  jsonLd={open ? [listLd] : []}
+>
+  <div class="wrap">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Nail Artists', href: '/artists/' }]} />
+
+    <header class="section" style="margin-top:0">
+      <h1>Nail artists</h1>
+      <p class="lede">
+        Independent nail artists whose work is featured on our design pages. Every photo is theirs,
+        published with their permission, with a link to book them directly.
+      </p>
+      {!open && (
+        <p class="small muted">
+          Preview: the catalogue opens to search engines and site navigation at {CATALOG_MIN_ARTISTS} artists
+          with a full profile. Now: {catalogArtists().length}.
+        </p>
+      )}
+    </header>
+
+    {shown.length > 0 ? (
+      <section class="section">
+        <div class="grid">
+          {shown.map((a, i) => <ArtistTile artist={a} eager={i === 0} />)}
+        </div>
+      </section>
+    ) : (
+      <section class="section">
+        <p>No artists yet.</p>
+      </section>
+    )}
+
+    <p class="artist-cta">
+      Nail artist? <a href="/for-nail-artists/">Send your work</a> and join them.
+    </p>
+  </div>
+</BaseLayout>

@@ -10,6 +10,7 @@
     <div class="lightbox__body">
       <strong class="card__title" id="lb-title"></strong>
       <span class="small muted" id="lb-spec"></span>
+      <span class="small" id="lb-credit" hidden></span>
       <div class="lightbox__actions">
         <button class="btn" type="button" id="lb-save">Save</button>
         <button class="btn btn--plain" type="button" id="lb-copy">Copy for salon</button>
@@ -148,6 +149,20 @@
       : '<span class="ph"><b>3:4</b><span>image pending</span></span>';
     document.getElementById('lb-title').textContent = card.dataset.title || '';
     document.getElementById('lb-spec').textContent = card.dataset.spec || '';
+    // Подпись мастера в лайтбоксе: фото смотрят крупно именно здесь, кредит должен быть рядом.
+    const credit = document.getElementById('lb-credit');
+    if (credit) {
+      const d = card.dataset;
+      credit.hidden = !d.creditHandle;
+      credit.textContent = '';
+      if (d.creditHandle) {
+        credit.append('Nail art by ');
+        const who = d.creditProfile ? Object.assign(document.createElement('a'), { href: d.creditProfile }) : document.createElement('span');
+        who.textContent = d.creditName || ''; credit.append(who, ' · ');
+        const ig = Object.assign(document.createElement('a'), { href: d.creditUrl, target: '_blank', rel: 'noopener' });
+        ig.textContent = '@' + d.creditHandle; credit.append(ig);
+      }
+    }
     document.getElementById('lb-save').textContent = read()[id] ? 'Saved' : 'Save';
     dlg.showModal();
   }
@@ -183,10 +198,10 @@
   });
   const lbItem = () => {
     const card = current && cardOf(current);
-    return card && { src: card.querySelector('img')?.getAttribute('src'), title: card.dataset.title || '', spec: card.dataset.spec || '', page: pageOf(card.querySelector('.card__title') || card) };
+    return card && { src: card.querySelector('img')?.getAttribute('src'), title: card.dataset.title || '', spec: card.dataset.spec || '', handle: card.dataset.creditHandle || '', page: pageOf(card.querySelector('.card__title') || card) };
   };
   document.getElementById('lb-pin')?.addEventListener('click', () => {
-    const it = lbItem(); if (it?.src) pin(it.src, it.title + ': ' + it.spec, it.page);
+    const it = lbItem(); if (it?.src) pin(it.src, it.title + ': ' + it.spec + (it.handle ? '. Nail art by @' + it.handle : ''), it.page);
   });
   document.getElementById('lb-share')?.addEventListener('click', (e) => {
     const it = lbItem(); if (it?.src) share(it.src, it.title, it.spec, it.page, e.currentTarget);

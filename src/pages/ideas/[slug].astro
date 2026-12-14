@@ -31,6 +31,12 @@ const imageLd = combo.gallery
     name: g.title,
     caption: g.alt,
     representativeOfPage: g.slot === 1,
+    // Работа мастера: автор и подпись попадают в метаданные картинки в Google Images.
+    ...(g.credit && {
+      creator: { '@type': 'Person', name: g.credit.name, url: g.credit.url },
+      creditText: `${g.credit.name} (@${g.credit.handle})`,
+      copyrightNotice: `© ${g.credit.name}`,
+    }),
   }));
 
 const howToLd = {
