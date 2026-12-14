@@ -3,7 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ArtistTile from '../../components/ArtistTile.astro';
 import {
-  liveArtists, catalogArtists, catalogOpen, profileHref, CATALOG_MIN_ARTISTS, ARTISTS_DEMO_MODE,
+  liveArtists, catalogArtists, catalogOpen, catalogFacets, facetsOf, profileHref,
+  CATALOG_MIN_ARTISTS, ARTISTS_DEMO_MODE,
 } from '../../lib/artists.js';
 
 /**
@@ -11,10 +12,16 @@ import {
  * CATALOG_MIN_ARTISTS, он закрыт от индекса, не попадает в sitemap и на него нет ссылок:
  * полупустая витрина работает против аутрича. До порога страница полезна только вам,
  * как список всех подключённых мастеров.
+ *
+ * Фильтры по стране, городу и специализации работают в браузере и пишут выбор в URL
+ * (?country=US&city=austin&specialty=short-gel), поэтому ссылку с фильтром можно
+ * отправить. Каноникал остаётся /artists/: варианты фильтра не отдельные страницы.
  */
 const open = catalogOpen();
 const shown = open ? catalogArtists() : liveArtists();
+const facets = catalogFacets(shown);
 const site = Astro.site?.origin ?? 'https://naildesignsco.com';
+const many = (n, one, other) => `${n} ${n === 1 ? one : other}`;
 
 const listLd = {
   '@context': 'https://schema.org',
@@ -26,7 +33,7 @@ const listLd = {
 ---
 <BaseLayout
   title="Nail Artists Featured on Nail Designs"
-  description="Independent nail artists whose work is featured on our design pages. See their designs, where they work, and book directly."
+  description="Independent nail artists whose work is featured on our design pages. Filter by country, city and specialty, see their designs and book directly."
   noindex={!open || ARTISTS_DEMO_MODE}
   jsonLd={open ? [listLd] : []}
 >
@@ -49,9 +56,48 @@ const listLd = {
 
     {shown.length > 0 ? (
       <section class="section">
-        <div class="grid">
-          {shown.map((a, i) => <ArtistTile artist={a} eager={i === 0} />)}
+        {/* Без JS форма скрыта: фильтровать на статической странице нечем, показываются все мастера. */}
+        <form class="finder artist-filter" id="artist-filter" hidden>
+          <label class="finder__field">
+            <span class="small muted">Country</span>
+            <select name="country">
+              <option value="">Any country</option>
+              {facets.countries.map((c) => <option value={c.code}>{c.name} ({c.count})</option>)}
+            </select>
+          </label>
+          <label class="finder__field">
+            <span class="small muted">City</span>
+            <select name="city">
+              <option value="">Any city</option>
+              {facets.cities.map((c) => (
+                <option value={c.slug} data-country={c.country}>{c.name}{c.country && `, ${c.country}`} ({c.count})</option>
+              ))}
+            </select>
+          </label>
+          <label class="finder__field">
+            <span class="small muted">Specialty</span>
+            <select name="specialty">
+              <option value="">Any specialty</option>
+              {facets.specialties.map((s) => <option value={s.slug}>{s.label} ({s.count})</option>)}
+            </select>
+          </label>
+          <button class="btn btn--plain" type="reset">Clear</button>
+        </form>
+        <p class="small muted artist-filter__count" id="artist-count" aria-live="polite">{many(shown.length, 'artist', 'artists')}</p>
+
+        <div class="grid" id="artist-grid">
+          {shown.map((a, i) => {
+            const f = facetsOf(a);
+            return (
+              <div class="artist-cell" data-country={f.country} data-city={f.city} data-specialties={f.specialties.join(' ')}>
+                <ArtistTile artist={a} eager={i === 0} />
+              </div>
+            );
+          })}
         </div>
+        <p class="artist-filter__empty" id="artist-empty" hidden>
+          No artists match these filters yet. <a href="/artists/" data-reset>Show all artists</a>
+        </p>
       </section>
     ) : (
       <section class="section">
@@ -63,4 +109,59 @@ const listLd = {
       Nail artist? <a href="/for-nail-artists/">Send your work</a> and join them.
     </p>
   </div>
+
+  <script is:inline>
+    (() => {
+      const form = document.getElementById('artist-filter');
+      if (!form) return;
+      const cells = [...document.querySelectorAll('#artist-grid .artist-cell')];
+      const count = document.getElementById('artist-count');
+      const empty = document.getElementById('artist-empty');
+      const citySel = form.elements.city;
+      const cityOpts = [...citySel.options].slice(1);
+      const keys = ['country', 'city', 'specialty'];
+
+      const syncCities = () => {
+        // Город показывается только для выбранной страны; выбранный город другой страны сбрасывается.
+        // Список пересобирается, а не прячется: Safari игнорирует hidden у <option>.
+        const country = form.elements.country.value;
+        const keep = citySel.value;
+        citySel.length = 1;
+        for (const o of cityOpts) if (!country || o.dataset.country === country) citySel.add(o);
+        citySel.value = cityOpts.some((o) => o.value === keep && o.parentNode) ? keep : '';
+      };
+
+      const apply = (push) => {
+        syncCities();
+        const v = Object.fromEntries(keys.map((k) => [k, form.elements[k].value]));
+        let n = 0;
+        for (const c of cells) {
+          const ok = (!v.country || c.dataset.country === v.country)
+            && (!v.city || c.dataset.city === v.city)
+            && (!v.specialty || c.dataset.specialties.split(' ').includes(v.specialty));
+          c.hidden = !ok;
+          if (ok) n++;
+        }
+        count.textContent = n + (n === 1 ? ' artist' : ' artists');
+        empty.hidden = n > 0;
+        if (push) {
+          const q = new URLSearchParams(Object.entries(v).filter(([, x]) => x)).toString();
+          history.replaceState(null, '', location.pathname + (q ? '?' + q : ''));
+        }
+      };
+
+      // Начальный выбор из URL: так работают ссылки «Short gel» и «Austin» со страниц мастеров.
+      const params = new URLSearchParams(location.search);
+      for (const k of keys) {
+        const val = params.get(k);
+        if (val && [...form.elements[k].options].some((o) => o.value === val)) form.elements[k].value = val;
+      }
+      form.hidden = false;
+      apply(false);
+
+      form.addEventListener('change', () => apply(true));
+      form.addEventListener('reset', () => setTimeout(() => apply(true)));
+      empty.querySelector('[data-reset]')?.addEventListener('click', (e) => { e.preventDefault(); form.reset(); });
+    })();
+  </script>
 </BaseLayout>

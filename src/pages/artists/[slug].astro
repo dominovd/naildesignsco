@@ -3,7 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import IdeaCard from '../../components/IdeaCard.astro';
 import {
-  liveArtists, isProfilePublic, catalogOpen, photoItem, pagesOf, profileHref, ARTISTS_DEMO_MODE,
+  liveArtists, isProfilePublic, catalogOpen, photoItem, pagesOf, profileHref, placeOf, facetsOf, catalogHref,
+  countryName, ARTISTS_DEMO_MODE,
 } from '../../lib/artists.js';
 import { shortName } from '../../lib/combos.js';
 
@@ -22,7 +23,14 @@ const artist = liveArtists().find((a) => a.slug === slug);
 const site = Astro.site?.origin ?? 'https://naildesignsco.com';
 const items = artist.photos.map((p) => photoItem(artist, p));
 const pages = pagesOf(artist);
-const place = [artist.city, artist.country].filter(Boolean).join(', ');
+const place = placeOf(artist);
+// Город, страна и специализации ведут в каталог с этим фильтром. Пока каталог закрыт,
+// ссылок на него нет нигде, поэтому здесь это обычный текст, а не кнопки.
+const linkable = catalogOpen();
+const f = facetsOf(artist);
+const specialties = (artist.specialties ?? []).map((label, i) => ({
+  label, href: linkable ? catalogHref({ specialty: f.specialties[i] }) : null,
+}));
 const indexable = isProfilePublic(artist);
 const links = [
   artist.instagram && { label: `Instagram @${artist.handle}`, href: artist.instagram },
@@ -71,11 +79,21 @@ const description = `Nail designs by ${artist.name}${place ? `, ${place}` : ''}:
     <header class="section artist-hero" style="margin-top:0">
       <h1>{artist.name}</h1>
       <p class="lede">
-        Nail artist{place && ` in ${place}`}. {items.length} {items.length === 1 ? 'design' : 'designs'} featured on Nail Designs.
+        Nail artist
+        {place && (
+          <>
+            {' in '}
+            {artist.city && (linkable ? <a href={catalogHref({ country: f.country, city: f.city })}>{artist.city}</a> : artist.city)}
+            {artist.city && artist.country && ', '}
+            {artist.country && (linkable ? <a href={catalogHref({ country: f.country })}>{countryName(artist.country)}</a> : countryName(artist.country))}
+          </>
+        )}. {items.length} {items.length === 1 ? 'design' : 'designs'} featured on Nail Designs.
       </p>
-      {artist.specialties?.length > 0 && (
+      {specialties.length > 0 && (
         <div class="chips" aria-label="Specialties">
-          {artist.specialties.map((s) => <span class="chip">{s}</span>)}
+          {specialties.map((sp) => sp.href
+            ? <a class="chip" href={sp.href} title={`More nail artists for ${sp.label.toLowerCase()}`}>{sp.label}</a>
+            : <span class="tag">{sp.label}</span>)}
         </div>
       )}
       {artist.note && <blockquote class="artist-note">{artist.note}</blockquote>}

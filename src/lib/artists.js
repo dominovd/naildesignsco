@@ -105,6 +105,64 @@ export function photoItem(a, p) {
 export const artistItemsForCombo = (comboSlug) =>
   liveArtists().flatMap((a) => a.photos.filter((p) => p.page === comboSlug).map((p) => photoItem(a, p)));
 
+/* ── География и специализации: фильтры каталога ─────────────────────────── */
+
+const REGION = new Intl.DisplayNames(['en'], { type: 'region' });
+export const slugify = (s) => String(s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/** Код страны (US) → «United States». Неизвестный код выводится как есть. */
+export const countryName = (code) => {
+  if (!code) return '';
+  try { return REGION.of(String(code).toUpperCase()) ?? code; } catch { return code; }
+};
+
+/** «Austin, United States»: для текста страницы. */
+export const placeOf = (a) => [a.city, countryName(a.country)].filter(Boolean).join(', ');
+
+/** Значения фильтров у мастера: страна по коду, город и специализации по slug. */
+export const facetsOf = (a) => ({
+  country: a.country ? String(a.country).toUpperCase() : '',
+  city: a.city ? slugify(a.city) : '',
+  specialties: (a.specialties ?? []).map(slugify),
+});
+
+/** Ссылка на каталог с выбранным фильтром. */
+export function catalogHref(f = {}) {
+  const q = ['country', 'city', 'specialty'].filter((k) => f[k]).map((k) => `${k}=${encodeURIComponent(f[k])}`).join('&');
+  return `/artists/${q ? `?${q}` : ''}`;
+}
+
+/** Варианты фильтров по набору мастеров, с числом мастеров у каждого значения. */
+export function catalogFacets(list) {
+  const countries = new Map();
+  const cities = new Map();
+  const specialties = new Map();
+  for (const a of list) {
+    const f = facetsOf(a);
+    if (f.country) {
+      const c = countries.get(f.country) ?? { code: f.country, name: countryName(f.country), count: 0 };
+      c.count++; countries.set(f.country, c);
+    }
+    if (f.city) {
+      const key = `${f.country}|${f.city}`;
+      const c = cities.get(key) ?? { slug: f.city, name: a.city, country: f.country, count: 0 };
+      c.count++; cities.set(key, c);
+    }
+    (a.specialties ?? []).forEach((label, i) => {
+      const slug = f.specialties[i];
+      const s = specialties.get(slug) ?? { slug, label, count: 0 };
+      s.count++; specialties.set(slug, s);
+    });
+  }
+  const byName = (x, y) => (x.name ?? x.label).localeCompare(y.name ?? y.label, 'en');
+  return {
+    countries: [...countries.values()].sort(byName),
+    cities: [...cities.values()].sort(byName),
+    specialties: [...specialties.values()].sort((x, y) => y.count - x.count || byName(x, y)),
+  };
+}
+
 /** Коллекции, где есть работы мастера: «Featured on» на его странице. */
 export function pagesOf(a) {
   const order = [...new Set(a.photos.map((p) => p.page))];

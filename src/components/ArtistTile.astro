@@ -3,10 +3,10 @@
  * Плитка мастера: обложка из первой работы, имя, город, число работ на сайте.
  * Используется в каталоге /artists/ и в блоке «Featured artists» на /for-nail-artists/.
  */
-import { photoItem, profileHref } from '../lib/artists.js';
+import { photoItem, profileHref, placeOf } from '../lib/artists.js';
 const { artist, eager = false } = Astro.props;
 const cover = photoItem(artist, artist.photos[0]);
-const place = [artist.city, artist.country].filter(Boolean).join(', ');
+const place = placeOf(artist);
 const n = artist.photos.length;
 ---
 <a class="card artist-tile" href={profileHref(artist)}>

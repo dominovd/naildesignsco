@@ -4,14 +4,27 @@
  * Подключаются только при ARTISTS_DEMO=1 (локально или в Preview-окружении Vercel).
  * Продакшн-сборка с этим флагом падает намеренно, см. src/lib/artists.js.
  *
- * Фото берутся из уже опубликованных кадров (поле src, доступное только демо),
- * ссылки ведут на example.com: демо не должно указывать на чужие аккаунты.
+ * Фото берутся из уже опубликованных кадров (поле src, доступное только демо).
+ * Ссылки ведут только на собственные ресурсы сайта: Instagram @nail.designsco и
+ * страницы самого сайта. Демо не должно уводить на чужие или случайные домены.
  */
 const demoPhoto = (page, n, title, spec) => ({ src: `/images/ideas/${page}/${String(n).padStart(2, '0')}.webp`, page, title, spec });
 
 const CITIES = [
-  ['Austin', 'US'], ['Brooklyn', 'US'], ['Miami', 'US'], ['Toronto', 'CA'], ['London', 'GB'], ['Chicago', 'US'],
+  ['Austin', 'US'], ['Brooklyn', 'US'], ['Brooklyn', 'US'], ['Toronto', 'CA'], ['London', 'GB'], ['Chicago', 'US'],
 ];
+
+// Разные специализации, чтобы фильтр в демо реально сужал список.
+const SPECIALTIES = [
+  ['Short gel', 'Micro French'],
+  ['Chrome', 'Glazed nails', 'Cat eye'],
+  ['Pastel', 'Hand-painted art', 'Short gel'],
+  ['Almond', 'Dark colours'],
+  ['Seasonal art', 'Chrome', 'Glitter'],
+  ['Hand-painted art', 'Cherry art'],
+];
+
+const OWN_INSTAGRAM = 'https://www.instagram.com/nail.designsco/';
 
 const SETS = [
   [['short-french-tip-nails', 3], ['short-square-nails', 5], ['white-french-tip-nails', 2], ['short-gel-nails', 4], ['simple-nail-designs', 6]],
@@ -27,11 +40,11 @@ export const ARTISTS_DEMO = SETS.map((set, i) => ({
   slug: `demo-artist-${i + 1}`,
   name: `Demo Artist ${i + 1}`,
   handle: `demo.artist.${i + 1}`,
-  instagram: `https://example.com/demo-artist-${i + 1}/instagram`,
-  booking: i % 2 === 0 ? `https://example.com/demo-artist-${i + 1}/book` : undefined,
+  instagram: OWN_INSTAGRAM,
+  booking: i % 2 === 0 ? '/contact/' : undefined,
   city: CITIES[i][0],
   country: CITIES[i][1],
-  specialties: ['Short gel', 'Micro French', 'Chrome', 'Hand-painted art'].slice(0, 2 + (i % 3)),
+  specialties: SPECIALTIES[i],
   note: i % 2 === 0 ? 'Demo note: a short line in the artist\'s own words about how they work.' : undefined,
   consent: { date: '2026-12-15', channel: 'demo', scope: 'demo data, not a real person' },
   photos: set.map(([page, n]) => demoPhoto(page, n, `Demo Photo ${n} for ${page.replace(/-/g, ' ')}`, `demo spec, ${page.replace(/-nail(s|-designs)?$/, '').replace(/-/g, ' ')}`)),
