@@ -41,3 +41,5 @@
 
 Событие отправляется в подключённый инструмент: Vercel Web Analytics, GA4 (`gtag`) или Plausible. Custom events в Vercel есть только на Pro и Enterprise, на Pro не больше 2 свойств у события (поэтому назначение зашито в имя события). На Hobby Vercel их не принимает: нужен GA4 или Plausible, код сайта менять не придётся.
 
+На сайте стоит GTM (`SITE.gtmId` в `src/data/site.js`, только продакшен). Клики приходят в dataLayer как `{event: 'book_click' | 'instagram_click', artist, src}`. В GTM: переменные Data Layer `artist` и `src`, триггер Custom Event с именем `book_click|instagram_click` (regex), тег GA4 Event с именем `{{Event}}` и параметрами artist, src. В GA4 зарегистрировать artist и src как custom dimensions (уровень события), иначе в отчётах их не будет.
+

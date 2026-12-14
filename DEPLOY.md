@@ -92,6 +92,10 @@ Vercel покажет, какие записи прописать у регис�
 включить сбор в панели: Vercel → Project → **Analytics → Enable**. До этого
 скрипт грузится, но данные не пишутся.
 
+Google Tag Manager (`GTM-KR35GBRK`, задаётся в `src/data/site.js`) выводится в `<head>` только
+в продакшен-сборке (`VERCEL_ENV=production`): Preview и локальная разработка в статистику не
+попадают. Настройка событий кликов по мастерам: `ARTISTS.md`, раздел про учёт переходов.
+
 Speed Insights намеренно не подключён — это отдельный пакет и отдельный скрипт.
 Если понадобится: `npm i @vercel/speed-insights` и `<SpeedInsights />` рядом с
 `<Analytics />`.

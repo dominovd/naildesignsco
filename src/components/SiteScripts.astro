@@ -184,7 +184,11 @@
   };
   window.ndTrack = (name, data) => {
     try { window.va?.('event', { name, data }); } catch {}
-    try { window.gtag?.('event', name, data); } catch {}
+    try {
+      // С GTM событие уходит в dataLayer объектом (триггер Custom Event), без GTM в gtag.js напрямую.
+      if (window.ndGtm) window.dataLayer.push({ event: name, ...data });
+      else window.gtag?.('event', name, data);
+    } catch {}
     try { window.plausible?.(name, { props: data }); } catch {}
   };
   document.addEventListener('click', (e) => {

@@ -15,6 +15,9 @@ const {
   jsonLd = [],
 } = Astro.props;
 
+const gtmId = process.env.VERCEL_ENV === 'production' ? SITE.gtmId : '';
+const gtmInit = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());window.ndGtm=true;`;
+
 const site = Astro.site?.origin ?? 'https://naildesignsco.com';
 const canonicalUrl = new URL(canonical, site).href;
 
@@ -34,6 +37,8 @@ const websiteLd = {
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    {gtmId && <script is:inline async src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`}></script>}
+    {gtmId && <script is:inline set:html={gtmInit} />}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />

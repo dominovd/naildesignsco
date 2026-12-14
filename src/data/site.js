@@ -26,5 +26,10 @@ export const SITE = {
     { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/nail.designsco/' },
     { id: 'pinterest', label: 'Pinterest', url: 'https://www.pinterest.com/naildesignsco/' },
   ],
+  /**
+   * Google Tag Manager. Выводится только в продакшен-сборке Vercel (VERCEL_ENV=production),
+   * чтобы Preview с демо-мастерами и локальная разработка не попадали в статистику. Пусто: не выводится.
+   */
+  gtmId: 'GTM-KR35GBRK',
   googleSiteVerification: '-CwJ80fccP9ypD5EywaTRx1LyfGiZL366AawPpJZ0Ds',
 };
